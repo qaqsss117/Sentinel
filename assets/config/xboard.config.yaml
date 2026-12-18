@@ -44,9 +44,9 @@ xboard:
     # 应用层加密网关。部署插件并替换以下公开参数后再开启。
     encrypted_gateway:
       enabled: true
-      path: /l3wSpSuI4uaNDq1_7Ox4MbRiVO4y-bAuNXIAbgujiTE
+      path: /GjmZffA4KRmrQk6OjzWO7Ylx5qA4rtCjnD5WQgOmQe4
       key_id: 1
-      server_public_key: r6Jkky0ceH_ENlGlufse3_9SyVI19Yklb9dJjl4m_DE
+      server_public_key: KOUo9s3IDsSiew_pM2LwF4QXXT3m7d_qLaHUWVfJjXg
       clock_skew_seconds: 120
       max_envelope_size: 4194304
 
