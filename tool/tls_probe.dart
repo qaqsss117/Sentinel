@@ -7,7 +7,7 @@ import 'package:yaml/yaml.dart';
 Future<void> main() async {
   const host = 'sub2.xn--zqs52kiwdf55am3ngt2a.xn--55qx5d';
   const originHost = 'sub.xn--zqs52kiwdf55am3ngt2a.xn--55qx5d';
-  const gatewayPath = '/l3wSpSuI4uaNDq1_7Ox4MbRiVO4y-bAuNXIAbgujiTE';
+  const gatewayPath = '/GjmZffA4KRmrQk6OjzWO7Ylx5qA4rtCjnD5WQgOmQe4';
   for (final allowBadCertificate in [false, true]) {
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 8);
