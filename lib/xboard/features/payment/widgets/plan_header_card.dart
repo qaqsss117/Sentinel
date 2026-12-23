@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:fl_clash/theme/sentinel_theme.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/xboard/domain/domain.dart';
 import '../utils/price_calculator.dart';
@@ -29,7 +28,11 @@ class PlanHeaderCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        gradient: SentinelTheme.heroGradient,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xff0d493c), Color(0xff10161f)],
+        ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(

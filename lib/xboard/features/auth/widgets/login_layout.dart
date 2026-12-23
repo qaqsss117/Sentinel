@@ -1,175 +1,114 @@
-import 'package:fl_clash/theme/sentinel_assets.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/entry_page.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/style.dart';
 import 'package:flutter/material.dart';
 
-/// Arranges the same brand and form widgets for the available window size.
+/// Arranges the brand card and the form like the cards of the main dashboard.
+///
+/// [child] changes parents between breakpoints, so it needs a [GlobalKey] to
+/// keep focus, validation and editing state.
 class LoginLayout extends StatelessWidget {
-  const LoginLayout({
-    super.key,
-    required this.title,
-    required this.website,
-    required this.child,
-  });
+  const LoginLayout({super.key, required this.website, required this.child})
+    : assert(child is Form);
 
-  final String title;
   final String website;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: LayoutBuilder(
-        builder: (context, viewport) {
-          final isWide = viewport.maxWidth >= 760;
-          final padding = viewport.maxWidth >= 1100 ? 40.0 : 24.0;
-          final verticalPadding = viewport.maxHeight < 600 ? 16.0 : 32.0;
-          final brandHeight = (viewport.maxHeight - verticalPadding * 2).clamp(
-            360.0,
-            560.0,
-          );
-
-          return Center(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(
-                horizontal: padding,
-                vertical: verticalPadding,
-              ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: isWide ? 1080 : 420),
-                child: LayoutBuilder(
-                  builder: (context, content) {
-                    final gap = isWide ? 40.0 : 32.0;
-                    final brandWidth = (content.maxWidth - gap) * 0.46;
-
-                    // Keep the widget tree stable when changing direction so
-                    // focus, validation and editing state survive resizing.
-                    return Flex(
-                      direction: isWide ? Axis.horizontal : Axis.vertical,
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        SizedBox(
-                          width: isWide ? brandWidth : content.maxWidth,
-                          child: _LoginBrand(
-                            key: const ValueKey('login-brand'),
-                            title: title,
-                            website: website,
-                            isWide: isWide,
-                            minHeight: isWide ? brandHeight : 0,
-                          ),
+    final rail = EntryPage.hasRail(context);
+    return LayoutBuilder(
+      builder: (context, viewport) {
+        final beside = rail && viewport.maxWidth >= 800;
+        final compact = MediaQuery.sizeOf(context).height < 720;
+        final form = Panel(
+          padding: EdgeInsets.all(rail ? 24 : 20),
+          child: child,
+        );
+        return EntryBody(
+          maxWidth: beside ? 900 : 420,
+          child: beside
+              ? IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _BrandCard(
+                          website: website,
+                          ring: compact ? 108 : 140,
                         ),
-                        SizedBox(
-                          width: isWide ? gap : 0,
-                          height: isWide ? 0 : gap,
-                        ),
-                        SizedBox(
-                          width: isWide
-                              ? content.maxWidth - brandWidth - gap
-                              : content.maxWidth,
-                          child: Align(
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 420),
-                              child: child,
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
+                      ),
+                      SizedBox(width: compact ? 12 : 18),
+                      SizedBox(width: 420, child: form),
+                    ],
+                  ),
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!rail) ...[
+                      _BrandCard(
+                        key: const ValueKey('login-brand'),
+                        website: website,
+                        ring: 80,
+                      ),
+                      const SizedBox(height: 14),
+                    ],
+                    form,
+                  ],
                 ),
-              ),
-            ),
-          );
-        },
-      ),
+        );
+      },
     );
   }
 }
 
-class _LoginBrand extends StatelessWidget {
-  const _LoginBrand({
-    super.key,
-    required this.title,
-    required this.website,
-    required this.isWide,
-    required this.minHeight,
-  });
+/// Uses the colors of the connect card, which stays dark in both themes.
+class _BrandCard extends StatelessWidget {
+  const _BrandCard({super.key, required this.website, required this.ring});
 
-  final String title;
   final String website;
-  final bool isWide;
-  final double minHeight;
+  final double ring;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-    final foreground = colors.onSurface;
-
+    const p = VpnPalette(true, false);
     return Container(
-      constraints: BoxConstraints(minHeight: minHeight),
-      padding: isWide ? const EdgeInsets.all(32) : EdgeInsets.zero,
-      decoration: isWide
-          ? BoxDecoration(
-              borderRadius: BorderRadius.circular(28),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  colors.primary.withValues(alpha: .16),
-                  colors.surfaceContainerLow,
-                ],
-              ),
-              border: Border.all(
-                color: colors.outlineVariant.withValues(alpha: 0.4),
-              ),
-            )
-          : null,
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(context.desktop ? 18 : 24),
+        gradient: const LinearGradient(
+          begin: Alignment(.2, -1),
+          end: Alignment(-.2, 1),
+          colors: [Color(0xff0f2a24), Color(0xff10161f)],
+        ),
+        border: Border.all(color: p.border),
+      ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: isWide
-            ? CrossAxisAlignment.start
-            : CrossAxisAlignment.center,
         children: [
-          Image.asset(
-            SentinelAssets.logo,
-            width: isWide ? 80 : 56,
-            height: isWide ? 80 : 56,
-            excludeFromSemantics: true,
-          ),
-          SizedBox(height: isWide ? 40 : 16),
+          BrandRing(size: ring),
+          const SizedBox(height: 14),
           Text(
-            title,
-            textAlign: isWide ? TextAlign.start : TextAlign.center,
-            style: textTheme.headlineLarge?.copyWith(
-              color: foreground,
-              fontWeight: FontWeight.w700,
-            ),
+            appName,
+            style: p.type(18, bold: true),
+            textAlign: TextAlign.center,
           ),
-          if (isWide) ...[
-            const SizedBox(height: 24),
-            Image.asset(
-              SentinelAssets.globe,
-              width: 140,
-              height: 100,
-              fit: BoxFit.contain,
-              excludeFromSemantics: true,
-            ),
-            const SizedBox(height: 20),
+          const SizedBox(height: 6),
+          Text(
+            context.strings.xboardConnectGlobalQualityNodes,
+            style: p.type(12, color: p.secondary),
+            textAlign: TextAlign.center,
+          ),
+          if (website.isNotEmpty) ...[
+            const SizedBox(height: 6),
             Text(
-              appLocalizations.xboardEnjoyFastNetworkExperience,
-              style: textTheme.titleMedium?.copyWith(color: foreground),
+              website,
+              style: p.type(11, color: p.muted),
+              textAlign: TextAlign.center,
             ),
           ],
-          SizedBox(height: isWide ? 40 : 8),
-          Text(
-            website,
-            textAlign: isWide ? TextAlign.start : TextAlign.center,
-            style: textTheme.bodyMedium?.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
-          ),
         ],
       ),
     );

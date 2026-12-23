@@ -1,4 +1,11 @@
 import 'dart:convert';
+import 'package:fl_clash/common/window.dart';
+import 'package:fl_clash/enum/enum.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/xboard/features/connection/providers/servers.dart';
+import 'package:fl_clash/xboard/widgets/navigation/desktop_navigation_rail.dart';
+import 'package:fl_clash/xboard/widgets/navigation/mobile_navigation_bar.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/theme/sentinel_theme.dart';
@@ -12,6 +19,94 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 void main() {
+  test('desktop uses available space and can resize from restored bounds', () {
+    final options = desktopWindowOptions(
+      const WindowProps(),
+      const Size(1536, 912),
+    );
+    expect(options.size, const Size(1200, 800));
+    expect(options.maximumSize, isNull);
+    expect(options.minimumSize!.width, lessThan(834));
+    final restored = desktopWindowOptions(
+      const WindowProps(width: 834, height: 585, left: 50, top: 50),
+      const Size(1366, 728),
+    );
+    expect(restored.size, const Size(834, 585));
+    final moved = desktopWindowOptions(
+      const WindowProps(left: 50, top: 50),
+      const Size(1536, 912),
+    );
+    expect(moved.size, options.size);
+    final small = desktopWindowOptions(
+      const WindowProps(),
+      const Size(1024, 680),
+    );
+    expect(small.size, const Size(1024, 680));
+  });
+  group('Server navigation', () {
+    const group = Group(name: 'routes', type: GroupType.Selector);
+    Server node(String name, int? delay) =>
+        Server(group, Proxy(name: name, type: 'WireGuard'), false, delay);
+    test(
+      'recommendations prefer favorites then measured latency and skip duplicate names',
+      () {
+        final fast = node('Tokyo', 24);
+        final favorite = node('Osaka', 42);
+        final slow = node('Berlin', 120);
+        final catalog = ServerCatalog([
+          node('Pending', null),
+          node('Timeout', -1),
+          slow,
+          favorite,
+          fast,
+          node('Tokyo', 64),
+        ], fast);
+        expect(catalog.recommendations({favorite.id}), [favorite, fast, slow]);
+      },
+    );
+    test(
+      'history is bounded, unique and persisted per profile even during initialization',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        ProviderContainer open(String id) {
+          final container = ProviderContainer(
+            overrides: [
+              currentProfileProvider.overrideWithValue(
+                Profile(id: id, autoUpdateDuration: const Duration(days: 1)),
+              ),
+            ],
+          );
+          addTearDown(container.dispose);
+          return container;
+        }
+
+        final a = open('one');
+        final history = a.read(serverHistoryProvider.notifier);
+        final first = node('A', 33);
+        await history.toggle(first);
+        for (var i = 0; i < 12; i++) {
+          await history.record(node('Server $i', 50));
+        }
+        await history.record(node('Server 7', 40));
+        final saved = a.read(serverHistoryProvider);
+        expect(saved.recent, hasLength(10));
+        expect(saved.recent.toSet(), hasLength(10));
+        expect(saved.recent.first, node('Server 7', 40).id);
+        final b = open('two');
+        await b.read(serverHistoryProvider.notifier).record(first);
+        expect(b.read(serverHistoryProvider).favorites, isEmpty);
+        expect(b.read(serverHistoryProvider).recent, [first.id]);
+        final again = open('one');
+        final loaded = again.read(serverHistoryProvider.notifier);
+        await loaded.toggle(first);
+        expect(again.read(serverHistoryProvider).favorites, isEmpty);
+        expect(again.read(serverHistoryProvider).recent, saved.recent);
+        await loaded.record(null);
+        expect(again.read(serverHistoryProvider).recent, isEmpty);
+      },
+    );
+  });
+
   testWidgets('saved session exits loading and refresh keeps the active page', (
     tester,
   ) async {
@@ -91,7 +186,7 @@ void main() {
             : const Size(1440, 900);
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
-        final paths = ['/', '/plans', '/discover', '/invite'];
+        final paths = ['/', '/servers', '/details', '/settings'];
         final router = GoRouter(
           routes: [
             StatefulShellRoute.indexedStack(
@@ -118,6 +213,12 @@ void main() {
         addTearDown(router.dispose);
         await tester.pumpWidget(
           ProviderScope(
+            overrides: [
+              runTimeProvider.overrideWithValue(null),
+              serverCatalogProvider.overrideWithValue(
+                const ServerCatalog([], null),
+              ),
+            ],
             child: MaterialApp.router(
               routerConfig: router,
               theme: SentinelTheme.build(
@@ -138,25 +239,16 @@ void main() {
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField), 'preserve my draft');
         for (var i = 1; i < 4; i++) {
-          if (platform == TargetPlatform.android) {
-            final nav = tester.widget<NavigationBar>(
-              find.byType(NavigationBar),
-            );
-            expect(nav.destinations, hasLength(4));
-            nav.onDestinationSelected!(i);
-          } else {
-            final nav = tester.widget<NavigationRail>(
-              find.byType(NavigationRail),
-            );
-            expect(nav.destinations, hasLength(4));
-            nav.onDestinationSelected!(i);
-          }
+          final labels = platform == TargetPlatform.android
+              ? ['Home', 'Servers', 'Details', 'Settings']
+              : ['Home', 'Server selection', 'Details', 'Privacy & settings'];
+          await tester.tap(find.text(labels[i]));
           await tester.pumpAndSettle();
           expect(find.text('Branch $i'), findsOneWidget);
         }
         router.push('/detail');
         await tester.pumpAndSettle();
-        expect(find.byType(NavigationBar), findsNothing);
+        expect(find.byType(MobileNavigationBar), findsNothing);
         await tester.pageBack();
         await tester.pumpAndSettle();
         expect(find.text('Branch 3'), findsOneWidget);
@@ -164,16 +256,23 @@ void main() {
           await tester.binding.handlePopRoute();
         } else {
           tester
-              .widget<NavigationRail>(find.byType(NavigationRail))
-              .onDestinationSelected!(0);
+              .widget<DesktopNavigationRail>(find.byType(DesktopNavigationRail))
+              .onDestinationSelected(0);
         }
         await tester.pumpAndSettle();
         expect(find.text('preserve my draft'), findsOneWidget);
         if (platform == TargetPlatform.windows) {
           tester.view.physicalSize = const Size(850, 600);
           await tester.pumpAndSettle();
+          expect(find.text('Server selection'), findsOneWidget);
+          tester.view.physicalSize = const Size(740, 540);
+          await tester.pumpAndSettle();
           expect(
-            tester.widget<NavigationRail>(find.byType(NavigationRail)).extended,
+            tester
+                .widget<DesktopNavigationRail>(
+                  find.byType(DesktopNavigationRail),
+                )
+                .extended,
             isFalse,
           );
         }

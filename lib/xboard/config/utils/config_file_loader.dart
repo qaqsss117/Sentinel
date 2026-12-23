@@ -283,12 +283,17 @@ extension ConfigFileLoaderHelper on ConfigFileLoader {
   }
   
   /// 获取应用网站地址
+  static const defaultWebsite = 'https://xn--zqs52kiwdf55am3ngt2a.xn--55qx5d';
+
   static Future<String> getAppWebsite() async {
     try {
       final app = await getAppConfig();
-      return app['website'] as String? ?? 'example.com';
+      final raw = (app['website'] as String?)?.trim();
+      if (raw == null || raw.isEmpty) return defaultWebsite;
+      final url = raw.contains('://') ? raw : 'https://$raw';
+      return DiscoveryCatalog.httpsUri(url)?.toString() ?? defaultWebsite;
     } catch (e) {
-      return 'example.com';
+      return defaultWebsite;
     }
   }
   

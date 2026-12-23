@@ -1,4 +1,5 @@
 import '../widgets/login_layout.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/entry_page.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_clash/xboard/utils/xboard_notification.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -167,7 +168,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
           width: double.infinity,
           height: 48,
           child: _isLoading
-              ? ElevatedButton(
+              ? FilledButton(
                   onPressed: null,
                   child: const SizedBox(
                     width: 20,
@@ -175,19 +176,9 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
                 )
-              : ElevatedButton(
+              : FilledButton(
                   onPressed: _sendVerificationCode,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.primary,
-                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: Text(
-                    AppLocalizations.of(context).sendVerificationCode,
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
+                  child: Text(AppLocalizations.of(context).sendVerificationCode),
                 ),
         ),
       ],
@@ -291,7 +282,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
           width: double.infinity,
           height: 48,
           child: _isLoading
-              ? ElevatedButton(
+              ? FilledButton(
                   onPressed: null,
                   child: const SizedBox(
                     width: 20,
@@ -299,19 +290,9 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
                 )
-              : ElevatedButton(
+              : FilledButton(
                   onPressed: _resetPassword,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.primary,
-                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: Text(
-                    AppLocalizations.of(context).resetPassword,
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
+                  child: Text(AppLocalizations.of(context).resetPassword),
                 ),
         ),
         const SizedBox(height: 16),
@@ -331,10 +312,9 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
 
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context).resetPassword)),
-      body: LoginLayout(
-        title: AppLocalizations.of(context).resetPassword,
+    return EntryPage(
+      title: AppLocalizations.of(context).resetPassword,
+      child: LoginLayout(
         website: 'SentinelVPN',
         child: Form(
           key: _formKey,
@@ -368,7 +348,6 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
             ],
           ),
         ),

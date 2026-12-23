@@ -6910,6 +6910,26 @@ class AppLocalizations {
     );
   }
 
+  /// `Refunds`
+  String get ticketRefundNoticeTitle {
+    return Intl.message(
+      'Refunds',
+      name: 'ticketRefundNoticeTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `All refunds are processed within 24 hours. If we can’t refund your original payment method, we’ll send an Alipay red packet with a claim code.`
+  String get ticketRefundNoticeBody {
+    return Intl.message(
+      'All refunds are processed within 24 hours. If we can’t refund your original payment method, we’ll send an Alipay red packet with a claim code.',
+      name: 'ticketRefundNoticeBody',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `New Ticket`
   String get ticketNew {
     return Intl.message('New Ticket', name: 'ticketNew', desc: '', args: []);
@@ -7208,6 +7228,491 @@ class AppLocalizations {
       desc: '',
       args: [],
     );
+  }
+
+  /// `Home`
+  String get vpnHome {
+    return Intl.message('Home', name: 'vpnHome', desc: '', args: []);
+  }
+
+  /// `Server selection`
+  String get vpnServers {
+    return Intl.message(
+      'Server selection',
+      name: 'vpnServers',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Servers`
+  String get vpnNodes {
+    return Intl.message('Servers', name: 'vpnNodes', desc: '', args: []);
+  }
+
+  /// `Details`
+  String get vpnDetails {
+    return Intl.message('Details', name: 'vpnDetails', desc: '', args: []);
+  }
+
+  /// `Privacy & settings`
+  String get vpnPrivacy {
+    return Intl.message(
+      'Privacy & settings',
+      name: 'vpnPrivacy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Settings`
+  String get vpnSettings {
+    return Intl.message('Settings', name: 'vpnSettings', desc: '', args: []);
+  }
+
+  /// `Navigation`
+  String get vpnNavigation {
+    return Intl.message(
+      'Navigation',
+      name: 'vpnNavigation',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connect and monitor your network in real time`
+  String get vpnHomeHint {
+    return Intl.message(
+      'Connect and monitor your network in real time',
+      name: 'vpnHomeHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Protocol, server and live traffic for this session`
+  String get vpnDetailsHint {
+    return Intl.message(
+      'Protocol, server and live traffic for this session',
+      name: 'vpnDetailsHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Network and account preferences`
+  String get vpnPrivacyHint {
+    return Intl.message(
+      'Network and account preferences',
+      name: 'vpnPrivacyHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connected`
+  String get vpnOn {
+    return Intl.message('Connected', name: 'vpnOn', desc: '', args: []);
+  }
+
+  /// `Disconnected`
+  String get vpnOff {
+    return Intl.message('Disconnected', name: 'vpnOff', desc: '', args: []);
+  }
+
+  /// `Latency`
+  String get vpnPing {
+    return Intl.message('Latency', name: 'vpnPing', desc: '', args: []);
+  }
+
+  /// `Live speed`
+  String get vpnSpeed {
+    return Intl.message('Live speed', name: 'vpnSpeed', desc: '', args: []);
+  }
+
+  /// `Current session`
+  String get vpnSession {
+    return Intl.message(
+      'Current session',
+      name: 'vpnSession',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Download`
+  String get vpnDown {
+    return Intl.message('Download', name: 'vpnDown', desc: '', args: []);
+  }
+
+  /// `Upload`
+  String get vpnUp {
+    return Intl.message('Upload', name: 'vpnUp', desc: '', args: []);
+  }
+
+  /// `Duration`
+  String get vpnDuration {
+    return Intl.message('Duration', name: 'vpnDuration', desc: '', args: []);
+  }
+
+  /// `Quick access`
+  String get vpnQuick {
+    return Intl.message('Quick access', name: 'vpnQuick', desc: '', args: []);
+  }
+
+  /// `View all`
+  String get vpnSeeAll {
+    return Intl.message('View all', name: 'vpnSeeAll', desc: '', args: []);
+  }
+
+  /// `Recent servers`
+  String get vpnRecent {
+    return Intl.message(
+      'Recent servers',
+      name: 'vpnRecent',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Clear history`
+  String get vpnClear {
+    return Intl.message('Clear history', name: 'vpnClear', desc: '', args: []);
+  }
+
+  /// `Servers you use will appear here`
+  String get vpnEmptyRecent {
+    return Intl.message(
+      'Servers you use will appear here',
+      name: 'vpnEmptyRecent',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Announcements`
+  String get vpnNotices {
+    return Intl.message(
+      'Announcements',
+      name: 'vpnNotices',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No new announcements`
+  String get vpnNoNotices {
+    return Intl.message(
+      'No new announcements',
+      name: 'vpnNoNotices',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Search country, region or server`
+  String get vpnSearch {
+    return Intl.message(
+      'Search country, region or server',
+      name: 'vpnSearch',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `By latency`
+  String get vpnSort {
+    return Intl.message('By latency', name: 'vpnSort', desc: '', args: []);
+  }
+
+  /// `Default order`
+  String get vpnDefault {
+    return Intl.message(
+      'Default order',
+      name: 'vpnDefault',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Favorites`
+  String get vpnFavorites {
+    return Intl.message('Favorites', name: 'vpnFavorites', desc: '', args: []);
+  }
+
+  /// `Favorite server`
+  String get vpnStar {
+    return Intl.message('Favorite server', name: 'vpnStar', desc: '', args: []);
+  }
+
+  /// `Recommended`
+  String get vpnRecommend {
+    return Intl.message(
+      'Recommended',
+      name: 'vpnRecommend',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Based on measured latency`
+  String get vpnRecommendHint {
+    return Intl.message(
+      'Based on measured latency',
+      name: 'vpnRecommendHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `All servers`
+  String get vpnAll {
+    return Intl.message('All servers', name: 'vpnAll', desc: '', args: []);
+  }
+
+  /// `{count} total`
+  String vpnCount(Object count) {
+    return Intl.message(
+      '$count total',
+      name: 'vpnCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Select a server to switch`
+  String get vpnSwitchHint {
+    return Intl.message(
+      'Select a server to switch',
+      name: 'vpnSwitchHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Current`
+  String get vpnCurrent {
+    return Intl.message('Current', name: 'vpnCurrent', desc: '', args: []);
+  }
+
+  /// `Switch`
+  String get vpnSwitch {
+    return Intl.message('Switch', name: 'vpnSwitch', desc: '', args: []);
+  }
+
+  /// `No available servers`
+  String get vpnNoNodes {
+    return Intl.message(
+      'No available servers',
+      name: 'vpnNoNodes',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No matching servers`
+  String get vpnNoResults {
+    return Intl.message(
+      'No matching servers',
+      name: 'vpnNoResults',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Manage groups`
+  String get vpnServerGroups {
+    return Intl.message(
+      'Manage groups',
+      name: 'vpnServerGroups',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Session info`
+  String get vpnInfo {
+    return Intl.message('Session info', name: 'vpnInfo', desc: '', args: []);
+  }
+
+  /// `Protocol`
+  String get vpnProtocol {
+    return Intl.message('Protocol', name: 'vpnProtocol', desc: '', args: []);
+  }
+
+  /// `Server`
+  String get vpnNode {
+    return Intl.message('Server', name: 'vpnNode', desc: '', args: []);
+  }
+
+  /// `Public IP`
+  String get vpnExit {
+    return Intl.message('Public IP', name: 'vpnExit', desc: '', args: []);
+  }
+
+  /// `Local IP`
+  String get vpnLocal {
+    return Intl.message('Local IP', name: 'vpnLocal', desc: '', args: []);
+  }
+
+  /// `Traffic`
+  String get vpnChart {
+    return Intl.message('Traffic', name: 'vpnChart', desc: '', args: []);
+  }
+
+  /// `Now`
+  String get vpnNow {
+    return Intl.message('Now', name: 'vpnNow', desc: '', args: []);
+  }
+
+  /// `Peak`
+  String get vpnPeak {
+    return Intl.message('Peak', name: 'vpnPeak', desc: '', args: []);
+  }
+
+  /// `Connection logs`
+  String get vpnLogs {
+    return Intl.message('Connection logs', name: 'vpnLogs', desc: '', args: []);
+  }
+
+  /// `Logs and alerts`
+  String get vpnLogsHint {
+    return Intl.message(
+      'Logs and alerts',
+      name: 'vpnLogsHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `View all logs`
+  String get vpnViewLogs {
+    return Intl.message(
+      'View all logs',
+      name: 'vpnViewLogs',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No connection logs`
+  String get vpnNoLogs {
+    return Intl.message(
+      'No connection logs',
+      name: 'vpnNoLogs',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enable logging`
+  String get vpnEnableLogs {
+    return Intl.message(
+      'Enable logging',
+      name: 'vpnEnableLogs',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Server latency test timed out`
+  String get vpnTimeout {
+    return Intl.message(
+      'Server latency test timed out',
+      name: 'vpnTimeout',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Retry`
+  String get vpnRetry {
+    return Intl.message('Retry', name: 'vpnRetry', desc: '', args: []);
+  }
+
+  /// `Security`
+  String get vpnSecurity {
+    return Intl.message('Security', name: 'vpnSecurity', desc: '', args: []);
+  }
+
+  /// `Close previous connections`
+  String get vpnClose {
+    return Intl.message(
+      'Close previous connections',
+      name: 'vpnClose',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reconnect when switching servers`
+  String get vpnCloseHint {
+    return Intl.message(
+      'Reconnect when switching servers',
+      name: 'vpnCloseHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connect on launch`
+  String get vpnAuto {
+    return Intl.message(
+      'Connect on launch',
+      name: 'vpnAuto',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connection`
+  String get vpnConnection {
+    return Intl.message(
+      'Connection',
+      name: 'vpnConnection',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Account & subscription`
+  String get vpnAccount {
+    return Intl.message(
+      'Account & subscription',
+      name: 'vpnAccount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `More services`
+  String get vpnServices {
+    return Intl.message(
+      'More services',
+      name: 'vpnServices',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `About`
+  String get vpnAbout {
+    return Intl.message('About', name: 'vpnAbout', desc: '', args: []);
+  }
+
+  /// `Warning`
+  String get vpnWarning {
+    return Intl.message('Warning', name: 'vpnWarning', desc: '', args: []);
+  }
+
+  /// `Info`
+  String get vpnMessage {
+    return Intl.message('Info', name: 'vpnMessage', desc: '', args: []);
+  }
+
+  /// `Error`
+  String get vpnError {
+    return Intl.message('Error', name: 'vpnError', desc: '', args: []);
   }
 }
 

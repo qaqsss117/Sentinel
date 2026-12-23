@@ -1,82 +1,99 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/state.dart';
+import 'package:fl_clash/models/models.dart' show WindowProps;
 import 'package:flutter/material.dart';
 import 'package:screen_retriever/screen_retriever.dart';
 import 'package:window_manager/window_manager.dart';
 
+WindowOptions desktopWindowOptions(WindowProps props, Size available) {
+  // The original 850x800 default predates the desktop artboard. Moving the
+  // window saves its position with that size, so only the size is compared.
+  // Keep the replacement in sync with windows/runner/main.cpp.
+  const original = WindowProps();
+  final preferred =
+      props.width == original.width && props.height == original.height
+      ? const Size(1200, 800)
+      : Size(props.width, props.height);
+  final minimum = Size(
+    math.min(740, available.width),
+    math.min(500, available.height),
+  );
+  return WindowOptions(
+    size: Size(
+      preferred.width.clamp(minimum.width, available.width),
+      preferred.height.clamp(minimum.height, available.height),
+    ),
+    minimumSize: minimum,
+  );
+}
+
 class Window {
-  init(int version) async {
-    final props = globalState.config.windowProps;
+  /// Applies the final frame, size and position while the window is hidden.
+  /// Must finish before any page is shown, including the legal consent.
+  Future<void> prepare(WindowProps props, int version) async {
     final acquire = await singleInstanceLock.acquire();
     if (!acquire) {
       exit(0);
     }
+    await windowManager.ensureInitialized();
+    if (!Platform.isMacOS || version > 10) {
+      await windowManager.setTitleBarStyle(TitleBarStyle.hidden);
+    }
+    final primary = await screenRetriever.getPrimaryDisplay();
+    Rect workArea(Display display) =>
+        (display.visiblePosition ?? Offset.zero) &
+        (display.visibleSize ?? display.size);
+
+    var bounds = workArea(primary);
+    Offset? position;
+    if (props.left != null && props.top != null && !Platform.isMacOS) {
+      final saved = Offset(props.left!, props.top!);
+      for (final display in await screenRetriever.getAllDisplays()) {
+        final area = workArea(display);
+        if (area.contains(saved)) {
+          bounds = area;
+          position = saved;
+          break;
+        }
+      }
+    }
+    final options = desktopWindowOptions(props, bounds.size);
+    await windowManager.waitUntilReadyToShow(options);
+    await windowManager.setResizable(true);
+    if (!Platform.isMacOS) {
+      final size = options.size!;
+      await windowManager.setPosition(
+        position == null
+            ? bounds.center - size.center(Offset.zero)
+            : Offset(
+                position.dx.clamp(bounds.left, bounds.right - size.width),
+                position.dy.clamp(bounds.top, bounds.bottom - size.height),
+              ),
+      );
+    }
+  }
+
+  /// Hands closing over to the application once it is about to run.
+  init() async {
     if (Platform.isWindows) {
       protocol.register("clash");
       protocol.register("clashmeta");
       protocol.register("flclash");
       protocol.register("sentinelvpn");
     }
-    await windowManager.ensureInitialized();
-    
-    // 获取主屏幕信息
-    final primaryDisplay = await screenRetriever.getPrimaryDisplay();
-    final screenSize = primaryDisplay.size;
-    
-    // 计算合适的窗口尺寸
-    // 1. 如果配置的尺寸小于屏幕的60%，使用配置的尺寸
-    // 2. 如果配置的尺寸过大，则使用屏幕的60%（留出足够空间给任务栏和其他窗口）
-    final maxWidth = screenSize.width * 0.55;
-    final maxHeight = screenSize.height * 0.55;
-    
-    final windowWidth = props.width > maxWidth ? maxWidth : props.width.toDouble();
-    final windowHeight = props.height > maxHeight ? maxHeight : props.height.toDouble();
-    
-    WindowOptions windowOptions = WindowOptions(
-      size: Size(windowWidth, windowHeight),
-      minimumSize: Size(windowWidth, windowHeight), // 固定最小尺寸等于窗口尺寸
-      maximumSize: Size(windowWidth, windowHeight), // 固定最大尺寸等于窗口尺寸，禁用调整大小
+    await windowManager.setPreventClose(true);
+  }
+
+  /// Shows a startup page once it is drawn, so no blank window is visible.
+  Future<void> showStartup() async {
+    await WidgetsBinding.instance.waitUntilFirstFrameRasterized.timeout(
+      const Duration(seconds: 3),
+      onTimeout: () {},
     );
-    if (!Platform.isMacOS || version > 10) {
-      await windowManager.setTitleBarStyle(TitleBarStyle.hidden);
-    }
-    if (!Platform.isMacOS) {
-      final left = props.left ?? 0;
-      final top = props.top ?? 0;
-      final right = left + props.width;
-      final bottom = top + props.height;
-      if (left == 0 && top == 0) {
-        await windowManager.setAlignment(Alignment.center);
-      } else {
-        final displays = await screenRetriever.getAllDisplays();
-        final isPositionValid = displays.any(
-          (display) {
-            final displayBounds = Rect.fromLTWH(
-              display.visiblePosition!.dx,
-              display.visiblePosition!.dy,
-              display.size.width,
-              display.size.height,
-            );
-            return displayBounds.contains(Offset(left, top)) ||
-                displayBounds.contains(Offset(right, bottom));
-          },
-        );
-        if (isPositionValid) {
-          await windowManager.setPosition(
-            Offset(
-              left,
-              top,
-            ),
-          );
-        }
-      }
-    }
-    await windowManager.waitUntilReadyToShow(windowOptions, () async {
-      await windowManager.setPreventClose(true);
-      await windowManager.setResizable(false); // 禁用窗口缩放
-    });
+    await show();
   }
 
   show() async {

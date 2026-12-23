@@ -1,46 +1,82 @@
 import 'package:flutter/material.dart';
-import 'package:fl_clash/l10n/l10n.dart';
+import '../../features/connection/widgets/style.dart';
 
-/// 移动端底部导航栏
 class MobileNavigationBar extends StatelessWidget {
-  final int selectedIndex;
-  final Function(int) onDestinationSelected;
-
   const MobileNavigationBar({
     super.key,
     required this.selectedIndex,
     required this.onDestinationSelected,
   });
+  final int selectedIndex;
+  final ValueChanged<int> onDestinationSelected;
 
   @override
   Widget build(BuildContext context) {
-    final appLocalizations = AppLocalizations.of(context);
-
-    return NavigationBar(
-      selectedIndex: selectedIndex,
-      height: 76,
-      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-      destinations: [
-        NavigationDestination(
-          icon: const Icon(Icons.home, size: 22),
-          label: appLocalizations.xboardHome,
+    final p = context.palette;
+    final t = context.strings;
+    final items = [
+      (t.vpnHome, Glyph.tabHome),
+      (t.vpnNodes, Glyph.tabGlobe),
+      (t.vpnDetails, Glyph.tabDetails),
+      (t.vpnSettings, Glyph.tabSettings),
+    ];
+    // Additional service routes belong to Privacy & Settings.
+    final activeIndex = selectedIndex.clamp(0, items.length - 1);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: p.sidebar,
+        border: Border(top: BorderSide(color: p.border)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Row(
+            children: [
+              for (final (index, (label, glyph)) in items.indexed)
+                Expanded(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    decoration: p.box(
+                      20,
+                      fill: activeIndex == index ? p.tint : Colors.transparent,
+                    ),
+                    child: Touch(
+                      onTap: () => onDestinationSelected(index),
+                      selected: activeIndex == index,
+                      radius: 20,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 64),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            glyph.icon(
+                              20,
+                              activeIndex == index ? p.accent : p.muted,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              label,
+                              style: p.type(
+                                10,
+                                color: activeIndex == index
+                                    ? p.accent
+                                    : p.muted,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
-        NavigationDestination(
-          icon: const Icon(Icons.shopping_bag_outlined, size: 22),
-          selectedIcon: const Icon(Icons.shopping_bag, size: 22),
-          label: appLocalizations.xboardPlans,
-        ),
-        NavigationDestination(
-          icon: const Icon(Icons.explore_outlined, size: 22),
-          selectedIcon: const Icon(Icons.explore, size: 22),
-          label: appLocalizations.discoveryTitle,
-        ),
-        NavigationDestination(
-          icon: const Icon(Icons.people, size: 22),
-          label: appLocalizations.invite,
-        ),
-      ],
-      onDestinationSelected: onDestinationSelected,
+      ),
     );
   }
 }

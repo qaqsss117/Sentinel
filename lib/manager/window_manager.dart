@@ -1,4 +1,3 @@
-import 'package:fl_clash/theme/sentinel_theme.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -7,6 +6,8 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/style.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:window_ext/window_ext.dart';
@@ -67,7 +68,11 @@ class _WindowContainerState extends ConsumerState<WindowManager>
   @override
   Future<void> onWindowMoved() async {
     super.onWindowMoved();
+    if (await windowManager.isMaximized() || await windowManager.isMinimized()) {
+      return;
+    }
     final offset = await windowManager.getPosition();
+    if (!mounted) return;
     ref
         .read(windowSettingProvider.notifier)
         .updateState(
@@ -78,7 +83,11 @@ class _WindowContainerState extends ConsumerState<WindowManager>
   @override
   Future<void> onWindowResized() async {
     super.onWindowResized();
+    if (await windowManager.isMaximized() || await windowManager.isMinimized()) {
+      return;
+    }
     final size = await windowManager.getSize();
+    if (!mounted) return;
     ref
         .read(windowSettingProvider.notifier)
         .updateState(
@@ -140,7 +149,10 @@ class WindowHeaderContainer extends StatelessWidget {
 }
 
 class WindowHeader extends StatefulWidget {
-  const WindowHeader({super.key});
+  const WindowHeader({super.key, this.onClose});
+
+  /// Replaces the application's exit handling before its controller exists.
+  final VoidCallback? onClose;
 
   @override
   State<WindowHeader> createState() => _WindowHeaderState();
@@ -157,8 +169,11 @@ class _WindowHeaderState extends State<WindowHeader> {
   }
 
   _initNotifier() async {
-    isMaximizedNotifier.value = await windowManager.isMaximized();
-    isPinNotifier.value = await windowManager.isAlwaysOnTop();
+    final maximized = await windowManager.isMaximized();
+    final pinned = await windowManager.isAlwaysOnTop();
+    if (!mounted) return;
+    isMaximizedNotifier.value = maximized;
+    isPinNotifier.value = pinned;
   }
 
   @override
@@ -189,7 +204,16 @@ class _WindowHeaderState extends State<WindowHeader> {
 
   _buildActions() {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
+        if (Platform.isWindows && globalState.isPre)
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: Text(
+              kDebugMode ? 'DEBUG' : 'PRE',
+              style: context.palette.type(10, color: context.palette.muted),
+            ),
+          ),
         IconButton(
           onPressed: () async {
             _updatePin();
@@ -217,27 +241,26 @@ class _WindowHeaderState extends State<WindowHeader> {
             valueListenable: isMaximizedNotifier,
             builder: (_, value, ___) {
               return value
-                  ? const Icon(Icons.filter_none, size: 20)
+                  ? const Icon(Icons.filter_none, size: 15)
                   : const Icon(Icons.crop_square);
             },
           ),
         ),
         IconButton(
-          onPressed: () {
-            globalState.appController.handleBackOrExit();
-          },
+          onPressed:
+              widget.onClose ??
+              () => globalState.appController.handleBackOrExit(),
           icon: const Icon(Icons.close),
         ),
-        // const SizedBox(
-        //   width: 8,
-        // ),
       ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Material(
+      color: p.base,
       child: Stack(
         alignment: AlignmentDirectional.center,
         children: [
@@ -250,7 +273,7 @@ class _WindowHeaderState extends State<WindowHeader> {
                 _updateMaximized();
               },
               child: Container(
-                color: SentinelColors.of(context).backgroundTop,
+                color: context.palette.base,
                 alignment: Alignment.centerLeft,
                 height: kHeaderHeight,
               ),
@@ -259,8 +282,24 @@ class _WindowHeaderState extends State<WindowHeader> {
           if (Platform.isMacOS)
             const Text(appName)
           else ...[
-            const Positioned(left: 0, child: AppIcon()),
-            Positioned(right: 0, child: _buildActions()),
+            if (!Platform.isWindows)
+              const Positioned(left: 0, child: AppIcon()),
+            Positioned(
+              right: 0,
+              child: IconButtonTheme(
+                data: IconButtonThemeData(
+                  style: IconButton.styleFrom(
+                    iconSize: 17,
+                    foregroundColor: p.secondary,
+                    minimumSize: Size(42, kHeaderHeight),
+                    padding: EdgeInsets.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: const RoundedRectangleBorder(),
+                  ),
+                ),
+                child: _buildActions(),
+              ),
+            ),
           ],
         ],
       ),

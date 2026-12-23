@@ -6,15 +6,17 @@ import 'package:fl_clash/xboard/features/invite/dialogs/theme_dialog.dart';
 import 'package:fl_clash/xboard/features/invite/dialogs/logout_dialog.dart';
 
 class UserMenuWidget extends ConsumerWidget {
-  const UserMenuWidget({super.key});
+  const UserMenuWidget({super.key, this.child});
+  final Widget? child;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.person),
       tooltip: appLocalizations.userCenter,
       onSelected: (value) {
-        if (value == 'discover') {
+        if (value == 'plans' || value == 'invite') {
+          context.go('/$value');
+        } else if (value == 'discover') {
           context.go('/discover');
         } else if (value == 'theme') {
           _showThemeDialog(context);
@@ -23,6 +25,20 @@ class UserMenuWidget extends ConsumerWidget {
         }
       },
       itemBuilder: (BuildContext context) => [
+        for (final (value, icon, label) in [
+          ('plans', Icons.shopping_bag_outlined, appLocalizations.xboardPlans),
+          ('invite', Icons.people_outline, appLocalizations.invite),
+        ])
+          PopupMenuItem<String>(
+            value: value,
+            child: Row(
+              children: [
+                Icon(icon),
+                const SizedBox(width: 8),
+                Expanded(child: Text(label)),
+              ],
+            ),
+          ),
         PopupMenuItem<String>(
           value: 'discover',
           child: Row(
@@ -58,6 +74,7 @@ class UserMenuWidget extends ConsumerWidget {
           ),
         ),
       ],
+      child: child ?? const Icon(Icons.person),
     );
   }
 

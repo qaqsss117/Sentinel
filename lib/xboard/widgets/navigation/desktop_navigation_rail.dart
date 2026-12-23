@@ -1,155 +1,198 @@
-import 'package:fl_clash/theme/sentinel_assets.dart';
-import 'package:fl_clash/l10n/l10n.dart';
-import 'package:fl_clash/xboard/features/invite/widgets/user_menu_widget.dart';
+import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../features/connection/providers/servers.dart';
+import '../../features/connection/widgets/frame.dart';
+import '../../features/connection/widgets/style.dart';
 
-/// 桌面端侧边导航栏
-class DesktopNavigationRail extends ConsumerWidget {
-  final int selectedIndex;
-  final bool extended;
-  final Function(int) onDestinationSelected;
-
+class DesktopNavigationRail extends StatelessWidget {
   const DesktopNavigationRail({
     super.key,
     required this.selectedIndex,
-    this.extended = false,
     required this.onDestinationSelected,
+    this.extended = false,
   });
+  final int selectedIndex;
+  final ValueChanged<int> onDestinationSelected;
+  final bool extended;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final isDark = colorScheme.brightness == Brightness.dark;
-
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final t = context.strings;
+    final compact = context.compactDesktop;
+    final items = [
+      (t.vpnHome, Glyph.power),
+      (t.vpnServers, Glyph.globe),
+      (t.vpnDetails, Glyph.activity),
+      (t.vpnPrivacy, Glyph.settings),
+    ];
+    // Additional service routes belong to Privacy & Settings.
+    final activeIndex = selectedIndex.clamp(0, items.length - 1);
     return Container(
-      width: extended ? 224 : 88,
+      width: extended ? context.railWidth : 81,
       decoration: BoxDecoration(
-        // 浅色模式使用纯色，深色模式使用渐变色
-        gradient: isDark
-            ? LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  colorScheme.surfaceContainer,
-                  colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                ],
-              )
-            : null,
-        color: isDark ? null : colorScheme.surfaceContainer,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(2, 0),
-          ),
-        ],
+        color: p.sidebar,
+        border: Border(right: BorderSide(color: p.border)),
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: context.narrowDesktop ? 12 : 16,
+        vertical: compact ? 14 : 22,
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 28),
-          Image.asset(
-            SentinelAssets.logo,
-            width: 40,
-            height: 40,
-            excludeFromSemantics: true,
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: extended
+                        ? MainAxisAlignment.start
+                        : MainAxisAlignment.center,
+                    children: [
+                      const BrandMark(),
+                      if (extended) ...[
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            appName,
+                            style: p.type(16, bold: true),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  SizedBox(height: compact ? 14 : 18),
+                  if (extended)
+                    Text(
+                      t.vpnNavigation,
+                      style: p.type(11, color: p.muted),
+                      maxLines: 1,
+                    ),
+                  for (final (index, (label, glyph)) in items.indexed) ...[
+                    SizedBox(height: compact ? 10 : 18),
+                    DecoratedBox(
+                      decoration: p.box(
+                        10,
+                        fill: activeIndex == index
+                            ? p.tint
+                            : Colors.transparent,
+                      ),
+                      child: Touch(
+                        hint: extended ? null : label,
+                        selected: index == activeIndex,
+                        onTap: () => onDestinationSelected(index),
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 42),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Row(
+                            mainAxisAlignment: extended
+                                ? MainAxisAlignment.start
+                                : MainAxisAlignment.center,
+                            children: [
+                              glyph.icon(
+                                18,
+                                activeIndex == index ? p.accent : p.muted,
+                              ),
+                              if (extended) ...[
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    label,
+                                    style: p.type(
+                                      13,
+                                      color: activeIndex == index
+                                          ? p.text
+                                          : p.secondary,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
-          if (extended) ...[
-            const SizedBox(height: 12),
-            Text('Sentinel', style: Theme.of(context).textTheme.titleLarge),
+          if (extended && MediaQuery.sizeOf(context).height >= 500) ...[
+            const _RailStatus(),
+            SizedBox(height: compact ? 10 : 18),
+            const AccountEntry(),
           ],
-          const SizedBox(height: 28),
-
-          // 导航项
-          Expanded(child: _buildNavigationItems(context, colorScheme)),
-
-          // 底部功能区
-          _buildBottomActions(colorScheme),
         ],
       ),
     );
   }
+}
 
-  /// 分隔线
-  Widget _buildDivider(ColorScheme colorScheme) {
-    return Container(
-      width: 40,
-      height: 1,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.transparent,
-            colorScheme.outline.withValues(alpha: 0.3),
-            Colors.transparent,
-          ],
-        ),
-      ),
+class _RailStatus extends ConsumerWidget {
+  const _RailStatus();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final time = ref.watch(runTimeProvider);
+    final name = ref.watch(
+      serverCatalogProvider.select((c) => c.current?.name),
     );
-  }
-
-  /// 导航项
-  Widget _buildNavigationItems(BuildContext context, ColorScheme colorScheme) {
-    final appLocalizations = AppLocalizations.of(context);
-
-    return NavigationRail(
-      backgroundColor: Colors.transparent,
-      selectedIndex: selectedIndex,
-      extended: extended,
-      minExtendedWidth: 224,
-      labelType: extended
-          ? NavigationRailLabelType.none
-          : NavigationRailLabelType.all,
-      leading: null,
-      useIndicator: true,
-      indicatorColor: colorScheme.primaryContainer,
-      selectedIconTheme: IconThemeData(color: colorScheme.primary, size: 26),
-      selectedLabelTextStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-        color: colorScheme.primary,
+    final color = time == null ? p.secondary : p.accent;
+    return Panel(
+      radius: 14,
+      minHeight: 78,
+      padding: EdgeInsets.all(context.narrowDesktop ? 10 : 14),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.circle, color: color, size: 8),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  time == null ? context.strings.vpnOff : context.strings.vpnOn,
+                  style: p.type(12, color: color),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    utils.getTimeText(time),
+                    style: p.type(11, mono: true, color: p.secondary),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Glyph.pin.icon(14, p.muted),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  name ?? '—',
+                  style: p.type(11, color: p.secondary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
-      unselectedIconTheme: IconThemeData(
-        color: colorScheme.onSurfaceVariant,
-        size: 24,
-      ),
-      unselectedLabelTextStyle: Theme.of(context).textTheme.labelLarge
-          ?.copyWith(fontSize: 11, color: colorScheme.onSurfaceVariant),
-      destinations: [
-        NavigationRailDestination(
-          icon: const Icon(Icons.home_outlined),
-          selectedIcon: const Icon(Icons.home),
-          label: Text(appLocalizations.xboardHome),
-        ),
-        NavigationRailDestination(
-          icon: const Icon(Icons.shopping_bag_outlined),
-          selectedIcon: const Icon(Icons.shopping_bag),
-          label: Text(appLocalizations.xboardPlans),
-        ),
-        NavigationRailDestination(
-          icon: const Icon(Icons.explore_outlined),
-          selectedIcon: const Icon(Icons.explore),
-          label: Text(appLocalizations.discoveryTitle),
-        ),
-        NavigationRailDestination(
-          icon: const Icon(Icons.people_outline),
-          selectedIcon: const Icon(Icons.people),
-          label: Text(appLocalizations.invite),
-        ),
-      ],
-      onDestinationSelected: onDestinationSelected,
-    );
-  }
-
-  /// 底部功能区
-  Widget _buildBottomActions(ColorScheme colorScheme) {
-    return Column(
-      children: [
-        const SizedBox(height: 8),
-        _buildDivider(colorScheme),
-        const SizedBox(height: 16),
-        const UserMenuWidget(),
-        const SizedBox(height: 16),
-      ],
     );
   }
 }

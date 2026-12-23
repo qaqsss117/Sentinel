@@ -3,9 +3,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
 import 'package:fl_clash/xboard/features/profile/profile.dart';
-import 'package:fl_clash/theme/sentinel_assets.dart';
-import 'package:fl_clash/theme/sentinel_theme.dart';
-import 'package:fl_clash/theme/sentinel_widgets.dart';
+import '../../connection/widgets/style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -15,8 +13,12 @@ class XBoardConnectButton extends ConsumerStatefulWidget {
     super.key,
     this.isFloating = false,
     this.onToggle,
+    this.nodeName,
+    this.protocol,
+    this.latency,
   });
   final bool isFloating;
+  final String? protocol, latency, nodeName;
 
   /// Optional command adapter; the displayed state always comes from the runtime.
   final Future<void> Function(bool start)? onToggle;
@@ -84,162 +86,196 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton> {
         : !ready
         ? l10n.xboardNoAvailableSubscription
         : l10n.xboardConnectGlobalQualityNodes;
-    return SentinelConnectionControl(
-      running: running,
-      pending: _pending,
-      failed: _failed,
-      compact: widget.isFloating,
-      label: label,
-      status: status,
-      onPressed: !_pending && (running || ready) ? _toggle : null,
-    );
-  }
-}
-
-/// Pure presentation shared by the live home screen and visual regression tests.
-class SentinelConnectionControl extends StatelessWidget {
-  const SentinelConnectionControl({
-    super.key,
-    required this.running,
-    required this.pending,
-    required this.label,
-    required this.status,
-    this.failed = false,
-    this.compact = false,
-    this.onPressed,
-  });
-  final bool running;
-  final bool pending;
-  final bool failed;
-  final bool compact;
-  final String label;
-  final String status;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final brand = SentinelColors.of(context);
-    final active = running ? brand.success : scheme.primary;
-    if (compact) {
+    final onTap = !_pending && (running || ready) ? _toggle : null;
+    if (widget.isFloating) {
       return FloatingActionButton.extended(
-        onPressed: onPressed,
+        onPressed: onTap,
         icon: Icon(
           running ? Icons.stop_rounded : Icons.power_settings_new_rounded,
         ),
         label: Text(label),
       );
     }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          width: 224,
-          height: 224,
-          child: Stack(
-            alignment: Alignment.center,
+    final desktop = context.wide;
+    final compact = desktop && context.compactDesktop;
+    const p = VpnPalette(true, false);
+    final color = running
+        ? p.accent
+        : onTap != null
+        ? p.text
+        : p.muted;
+    final title = running ? l10n.vpnOn : label;
+    final sub = _failed || (!running && !ready)
+        ? status
+        : [
+            if (widget.nodeName != null) widget.nodeName!,
+            if (widget.latency != null) '${l10n.vpnPing} ${widget.latency}',
+          ].join(' · ');
+    final ring = desktop ? (compact ? 108.0 : 140.0) : 112.0;
+    final inner = desktop ? (compact ? 92.0 : 120.0) : 80.0;
+    return Container(
+      constraints: BoxConstraints(
+        minHeight: desktop ? (compact ? 226 : 292) : 240,
+      ),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(desktop ? 18 : 24),
+        gradient: const LinearGradient(
+          begin: Alignment(.2, -1),
+          end: Alignment(-.2, 1),
+          colors: [Color(0xff0f2a24), Color(0xff10161f)],
+        ),
+        border: desktop ? Border.all(color: p.border) : null,
+        boxShadow: desktop && running
+            ? const [
+                BoxShadow(
+                  color: Color(0x2600e39a),
+                  offset: Offset(0, 14),
+                  blurRadius: 36,
+                ),
+              ]
+            : null,
+      ),
+      padding: compact
+          ? const EdgeInsets.symmetric(horizontal: 16, vertical: 12)
+          : EdgeInsets.fromLTRB(22, desktop ? 21 : 20, 22, desktop ? 18 : 2),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              for (final diameter in [224.0, 196.0])
-                Container(
-                  width: diameter,
-                  height: diameter,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: active.withValues(
-                        alpha: diameter == 224 ? .12 : .25,
+              Flexible(
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: desktop ? 0 : 10),
+                  height: 24,
+                  decoration: p.box(
+                    24,
+                    fill: desktop ? Colors.transparent : p.tint,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.circle, size: 6, color: color),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          running ? l10n.vpnOn : l10n.vpnOff,
+                          style: p.type(desktop ? 12 : 11, color: color),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (widget.protocol != null)
+                Flexible(
+                  child: Container(
+                    height: 24,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    constraints: const BoxConstraints(maxWidth: 112),
+                    decoration: p.box(20, fill: p.border),
+                    child: Center(
+                      widthFactor: 1,
+                      child: Text(
+                        widget.protocol!,
+                        style: p.type(11, color: p.secondary, mono: desktop),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ),
                 ),
-              if (pending)
-                const SentinelAnimation(
-                  asset: SentinelAssets.connection,
-                  size: 224,
-                ),
-              Container(
-                width: 164,
-                height: 164,
+            ],
+          ),
+          SizedBox(height: desktop ? (compact ? 8 : 16) : 14),
+          Semantics(
+            label: label,
+            button: true,
+            enabled: onTap != null,
+            child: Tooltip(
+              message: label,
+              child: Container(
+                height: ring,
+                width: ring,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: active.withValues(alpha: .18),
-                      blurRadius: 40,
-                      spreadRadius: 6,
-                    ),
-                  ],
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      active.withValues(alpha: .24),
-                      brand.glow.withValues(alpha: .08),
-                    ],
-                  ),
-                  border: Border.all(color: active.withValues(alpha: .5)),
+                  color: const Color(0xff0f2a24),
+                  border: Border.all(color: color, width: 2),
+                  boxShadow: desktop && running
+                      ? const [
+                          BoxShadow(
+                            color: Color(0x4000e39a),
+                            offset: Offset(0, 10),
+                            blurRadius: 44,
+                          ),
+                        ]
+                      : null,
                 ),
                 child: Material(
-                  color: Colors.transparent,
                   shape: const CircleBorder(),
-                  clipBehavior: Clip.antiAlias,
+                  color: Colors.transparent,
                   child: InkWell(
-                    onTap: onPressed,
+                    onTap: onTap,
                     customBorder: const CircleBorder(),
-                    child: Semantics(
-                      button: true,
-                      enabled: onPressed != null,
-                      label: label,
-                      child: Center(
-                        child: pending
-                            ? const SentinelAnimation(
-                                asset: SentinelAssets.loading,
-                                size: 90,
+                    child: Center(
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        width: inner,
+                        height: inner,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: p.soft,
+                          gradient: desktop && onTap != null
+                              ? const LinearGradient(
+                                  begin: Alignment.topRight,
+                                  end: Alignment.bottomLeft,
+                                  colors: [
+                                    Color(0xff00f2a8),
+                                    Color(0xff00c08a),
+                                  ],
+                                )
+                              : null,
+                        ),
+                        child: _pending
+                            ? CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: p.accent,
                               )
-                            : running
-                            ? const SentinelAnimation(
-                                asset: SentinelAssets.secured,
-                                size: 100,
-                                repeat: false,
-                                fallback: Icons.shield_rounded,
+                            : desktop
+                            ? Glyph.largePower.icon(
+                                compact ? 36 : 44,
+                                onTap == null ? color : null,
                               )
-                            : Icon(
-                                Icons.power_settings_new_rounded,
-                                size: 62,
-                                color: onPressed != null
-                                    ? active
-                                    : scheme.onSurfaceVariant,
-                              ),
+                            : Glyph.mobilePower.icon(28, color),
                       ),
                     ),
                   ),
                 ),
               ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: 8),
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            status,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: failed
-                  ? scheme.error
-                  : running
-                  ? brand.success
-                  : scheme.onSurfaceVariant,
             ),
           ),
-        ),
-      ],
+          SizedBox(height: desktop ? (compact ? 8 : 12) : 14),
+          Text(
+            title,
+            style: p.type(desktop ? 18 : 17, bold: true),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: desktop ? (compact ? 6 : 10) : 12),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              sub.isEmpty ? status : sub,
+              style: p.type(12, color: _failed ? VpnPalette.red : p.secondary),
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

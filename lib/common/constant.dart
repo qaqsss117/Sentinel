@@ -38,7 +38,7 @@ const geoIpFileName = "GeoIP.dat";
 const geoSiteFileName = "GeoSite.dat";
 final double kHeaderHeight = system.isDesktop
     ? !Platform.isMacOS
-          ? 40
+          ? (Platform.isWindows ? 32 : 40)
           : 28
     : 0;
 const profilesDirectoryName = "profiles";

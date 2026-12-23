@@ -10,14 +10,7 @@ xboard:
 # 远程配置源
   remote_config:
     sources:
-      # 主配置源（重定向服务）
-      # 注意：该服务要求返回明文 JSON；当前未部署，已临时指向备用源地址，
-      #       因格式为 AES-GCM 密文，本源会解析失败但秒级返回，不再阻塞启动。
-      - name: redirect
-        url: https://raw.giteeusercontent.com/qaqsss/funny/raw/master/config.txt
-        priority: 90
-
-      # 备用配置源（Gitee加密源，可选）
+      # Gitee 加密配置源
       - name: gitee
         url: https://raw.giteeusercontent.com/qaqsss/funny/raw/master/config.txt
         priority: 100
@@ -32,7 +25,7 @@ xboard:
     title: 哨兵VPN
     
     # 登录页面显示的网站地址
-    website: vpn.donghuyun.top
+    website: https://xn--zqs52kiwdf55am3ngt2a.xn--55qx5d
   
   # 订阅配置
   subscription:

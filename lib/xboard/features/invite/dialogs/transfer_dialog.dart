@@ -28,6 +28,7 @@ class _TransferDialogState extends ConsumerState<TransferDialog> {
     final double maxAmount = inviteState.availableCommission;  // 已经是元，不需要再除以100
 
     return AlertDialog(
+      scrollable: true,
       title: Text(appLocalizations.transferToWallet),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -49,11 +50,11 @@ class _TransferDialogState extends ConsumerState<TransferDialog> {
                           key: ValueKey('loading'),
                         ),
                       )
-                    : const Icon(
+                    : Icon(
                         Icons.account_balance_wallet,
                         size: 48,
-                        color: Colors.blue,
-                        key: ValueKey('wallet'),
+                        color: Theme.of(context).colorScheme.primary,
+                        key: const ValueKey('wallet'),
                       ),
           ),
           const SizedBox(height: 16),
@@ -103,10 +104,7 @@ class _TransferDialogState extends ConsumerState<TransferDialog> {
             const SizedBox(height: 12),
             Text(
               appLocalizations.transferNote,
-              style: const TextStyle(
-                fontSize: 14,
-                color: Colors.grey,
-              ),
+              style: Theme.of(context).textTheme.bodySmall,
               textAlign: TextAlign.center,
             ),
           ],

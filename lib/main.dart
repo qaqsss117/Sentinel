@@ -25,6 +25,8 @@ import 'package:fl_clash/xboard/features/remote_task/remote_task_manager.dart'; 
 import 'package:flutter_xboard_sdk/flutter_xboard_sdk.dart'; // 导入域名服务
 import 'legal/legal_consent_store.dart';
 import 'legal/legal_pages.dart';
+import 'startup.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/entry_page.dart';
 
 // 定义一个全局变量来持有 RemoteTaskManager 实例，方便在整个应用生命周期中访问和管理
 RemoteTaskManager? remoteTaskManager;
@@ -33,8 +35,31 @@ Future<void> main() async {
   globalState.isService = false;
   WidgetsFlutterBinding.ensureInitialized(); // 确保 Flutter 绑定已初始化
 
+  // 先在隐藏状态下把窗口调整到主界面的尺寸、位置和标题栏样式，再显示任何页面，
+  // 避免启动过程中窗口大小跳变。
+  final version = await system.version;
+  final startupConfig = await loadStartupConfig();
+  await window?.prepare(startupConfig.windowProps, version);
+  void present(Widget page) => runApp(
+    StartupApp(
+      key: ValueKey(page.runtimeType),
+      config: startupConfig,
+      windowHeader: system.isDesktop && (!Platform.isMacOS || version > 10),
+      home: page,
+    ),
+  );
+
   // 在任何联网服务初始化前取得用户对当前版本协议的明确同意。
-  await ensureLegalConsent();
+  await ensureLegalConsent((page) {
+    present(page);
+    window?.showStartup();
+  });
+
+  // 初始化期间显示加载页；静默启动时窗口保持隐藏。
+  present(const StartupView());
+  if (!startupConfig.appSetting.silentLaunch) {
+    window?.showStartup();
+  }
 
   // 首先初始化XBoard配置模块和域名服务（必须在RemoteTaskManager之前）
   await _initializeXBoardServices();
@@ -54,18 +79,21 @@ Future<void> main() async {
     remoteTaskManager = null;
   }
 
-  final version = await system.version;
   await clashCore.preload();
   await globalState.initApp(version);
   await android?.init();
-  await window?.init(version); // 假设 window?.init(version) 是正确的调用
+  await window?.init();
   HttpOverrides.global = FlClashHttpOverrides();
 
   // 注册 WidgetsBindingObserver 来监听应用生命周期事件
   WidgetsBinding.instance.addObserver(AppLifecycleObserver());
 
-  runApp(ProviderScope(
-    child: const Application(),
+  // 底色避免从加载页切换到主应用时闪出空白帧
+  runApp(ColoredBox(
+    color: startupBackground(globalState.config.themeProps),
+    child: ProviderScope(
+      child: const Application(),
+    ),
   ));
 }
 

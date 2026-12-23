@@ -1,23 +1,16 @@
 import 'dart:async';
-import '../../discovery/discovery_shortcuts.dart';
-import 'package:fl_clash/theme/sentinel_widgets.dart';
-import 'package:fl_clash/theme/sentinel_assets.dart';
-import 'package:fl_clash/xboard/features/invite/widgets/user_menu_widget.dart';
+import '../../connection/widgets/dashboard.dart';
+import '../../connection/providers/servers.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:fl_clash/l10n/l10n.dart';
-import 'package:fl_clash/xboard/widgets/navigation/support_button.dart';
 
-import 'package:fl_clash/xboard/features/shared/shared.dart';
 import 'package:fl_clash/xboard/features/latency/services/auto_latency_service.dart';
 import 'package:fl_clash/xboard/features/subscription/services/subscription_status_checker.dart';
 import 'package:fl_clash/xboard/features/profile/providers/profile_import_provider.dart';
-import '../widgets/subscription_usage_card.dart';
-import '../widgets/xboard_connect_button.dart';
 
 class XBoardHomePage extends ConsumerStatefulWidget {
   const XBoardHomePage({super.key});
@@ -39,7 +32,7 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_hasInitialized) return;
+      if (!mounted || _hasInitialized) return;
       _hasInitialized = true;
       final userState = ref.read(xboardUserProvider);
       if (userState.isAuthenticated) {
@@ -100,112 +93,21 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
 
   @override
   Widget build(BuildContext context) {
-    super.build(context); // 必须调用，配合 AutomaticKeepAliveClientMixin
-
-    final localizations = AppLocalizations.of(context);
-    return Scaffold(
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              padding: EdgeInsets.all(constraints.maxWidth < 600 ? 16 : 28),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1200),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          Image.asset(
-                            SentinelAssets.logo,
-                            width: 36,
-                            height: 36,
-                            excludeFromSemantics: true,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              appName,
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                          ),
-                          const UserMenuWidget(),
-                          const SupportButton(),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      _buildUsageSection(),
-                      const SizedBox(height: 16),
-                      const NoticeBanner(),
-                      const SizedBox(height: 16),
-                      const DiscoveryShortcuts(),
-                      const SizedBox(height: 20),
-                      LayoutBuilder(
-                        builder: (context, pane) {
-                          final connection = SentinelPanel(
-                            child: Column(
-                              children: [
-                                Text(
-                                  localizations
-                                      .xboardEnjoyFastNetworkExperience,
-                                  textAlign: TextAlign.center,
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.titleMedium,
-                                ),
-                                const SizedBox(height: 20),
-                                const XBoardConnectButton(),
-                                const SizedBox(height: 24),
-                                const NodeSelectorBar(),
-                              ],
-                            ),
-                          );
-                          const details = XBoardOutboundMode();
-                          if (pane.maxWidth >= 900) {
-                            return Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(flex: 6, child: connection),
-                                const SizedBox(width: 24),
-                                Expanded(flex: 5, child: details),
-                              ],
-                            );
-                          }
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              connection,
-                              const SizedBox(height: 20),
-                              details,
-                            ],
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildUsageSection() {
-    return Consumer(
-      builder: (context, ref, child) {
-        final userInfo = ref.userInfo;
-        final subscriptionInfo = ref.subscriptionInfo;
-        final currentProfile = ref.watch(currentProfileProvider);
-        return SubscriptionUsageCard(
-          subscriptionInfo: subscriptionInfo,
-          userInfo: userInfo,
-          profileSubscriptionInfo: currentProfile?.subscriptionInfo,
-        );
-      },
-    );
+    super.build(context);
+    ref.listen(runTimeProvider, (previous, next) {
+      if ((previous == null) == (next == null)) return;
+      autoLatencyService.onConnectionStatusChanged(next != null);
+      final node = ref.read(serverCatalogProvider).current;
+      if (next != null && node != null) {
+        ref.read(serverHistoryProvider.notifier).record(node);
+      }
+    });
+    ref.listen(selectedMapProvider, (previous, next) {
+      if (previous != null && previous != next) {
+        autoLatencyService.onNodeChanged();
+      }
+    });
+    return const Dashboard();
   }
 
   /// 等待订阅导入完成后再检查订阅状态（备用方案）
@@ -286,6 +188,7 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
   @override
   void dispose() {
     _groupsTimer?.cancel();
+    autoLatencyService.dispose();
     super.dispose();
   }
 

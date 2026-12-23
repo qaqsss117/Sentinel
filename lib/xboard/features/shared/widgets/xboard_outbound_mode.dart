@@ -101,16 +101,7 @@ class XBoardOutboundMode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final tunSelectedColor = isDark
-        ? Colors.green.shade800.withValues(alpha: 0.4)
-        : Colors.green.withValues(alpha: 0.2);
-    final tunCheckmarkColor = isDark
-        ? Colors.green.shade300
-        : Colors.green.shade700;
-    final tunBorderColor = isDark
-        ? Colors.green.shade600
-        : Colors.green.shade300;
+    final colors = Theme.of(context).colorScheme;
 
     return Consumer(
       builder: (context, ref, child) {
@@ -223,10 +214,10 @@ class XBoardOutboundMode extends StatelessWidget {
                           onSelected: (selected) {
                             _handleTunToggle(context, ref, selected);
                           },
-                          selectedColor: tunSelectedColor,
-                          checkmarkColor: tunCheckmarkColor,
+                          selectedColor: colors.primaryContainer,
+                          checkmarkColor: colors.onPrimaryContainer,
                           side: tunEnabled
-                              ? BorderSide(color: tunBorderColor, width: 1)
+                              ? BorderSide(color: colors.primary)
                               : null,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,

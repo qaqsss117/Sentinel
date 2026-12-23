@@ -1,5 +1,4 @@
 import 'theme/sentinel_theme.dart';
-import 'theme/sentinel_widgets.dart';
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -22,6 +21,7 @@ import 'xboard/xboard.dart';
 import 'package:flutter_xboard_sdk/flutter_xboard_sdk.dart';
 import 'package:fl_clash/xboard/router/app_router.dart' as xboard_router;
 import 'package:fl_clash/xboard/router/auth_redirect.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/style.dart';
 import 'package:fl_clash/xboard/features/initialization/initialization.dart';
 
 class Application extends ConsumerStatefulWidget {
@@ -273,11 +273,11 @@ class ApplicationState extends ConsumerState<Application> {
                 GlobalCupertinoLocalizations.delegate,
                 GlobalWidgetsLocalizations.delegate,
               ],
-              builder: (_, child) {
+              builder: (context, child) {
                 return AppEnvManager(
                   child: _buildPlatformApp(
                     _buildApp(
-                      SentinelBackground(decorated: true, child: child!),
+                      ColoredBox(color: context.palette.base, child: child!),
                     ),
                   ),
                 );

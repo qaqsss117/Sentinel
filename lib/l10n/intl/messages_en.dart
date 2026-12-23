@@ -89,9 +89,11 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m30(email) =>
       "Verification code has been sent to ${email}, please check and enter the verification code and new password";
 
-  static String m31(amount) => "Withdrawable amount: ${amount}";
+  static String m31(count) => "${count} total";
 
-  static String m32(time) => "Running time: ${time}";
+  static String m32(amount) => "Withdrawable amount: ${amount}";
+
+  static String m33(time) => "Running time: ${time}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -1053,6 +1055,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "ticketPriorityHigh": MessageLookupByLibrary.simpleMessage("High"),
     "ticketPriorityLow": MessageLookupByLibrary.simpleMessage("Low"),
     "ticketPriorityNormal": MessageLookupByLibrary.simpleMessage("Normal"),
+    "ticketRefundNoticeBody": MessageLookupByLibrary.simpleMessage(
+      "All refunds are processed within 24 hours. If we can’t refund your original payment method, we’ll send an Alipay red packet with a claim code.",
+    ),
+    "ticketRefundNoticeTitle": MessageLookupByLibrary.simpleMessage("Refunds"),
     "ticketStatusClosed": MessageLookupByLibrary.simpleMessage("Closed"),
     "ticketStatusOpen": MessageLookupByLibrary.simpleMessage("In progress"),
     "ticketSubject": MessageLookupByLibrary.simpleMessage("Subject"),
@@ -1163,18 +1169,108 @@ class MessageLookup extends MessageLookupByLibrary {
     "visitWebVersion": MessageLookupByLibrary.simpleMessage(
       "Please visit web version to withdraw",
     ),
+    "vpnAbout": MessageLookupByLibrary.simpleMessage("About"),
+    "vpnAccount": MessageLookupByLibrary.simpleMessage(
+      "Account & subscription",
+    ),
+    "vpnAll": MessageLookupByLibrary.simpleMessage("All servers"),
+    "vpnAuto": MessageLookupByLibrary.simpleMessage("Connect on launch"),
+    "vpnChart": MessageLookupByLibrary.simpleMessage("Traffic"),
+    "vpnClear": MessageLookupByLibrary.simpleMessage("Clear history"),
+    "vpnClose": MessageLookupByLibrary.simpleMessage(
+      "Close previous connections",
+    ),
+    "vpnCloseHint": MessageLookupByLibrary.simpleMessage(
+      "Reconnect when switching servers",
+    ),
+    "vpnConnection": MessageLookupByLibrary.simpleMessage("Connection"),
+    "vpnCount": m31,
+    "vpnCurrent": MessageLookupByLibrary.simpleMessage("Current"),
+    "vpnDefault": MessageLookupByLibrary.simpleMessage("Default order"),
     "vpnDesc": MessageLookupByLibrary.simpleMessage(
       "Modify VPN related settings",
+    ),
+    "vpnDetails": MessageLookupByLibrary.simpleMessage("Details"),
+    "vpnDetailsHint": MessageLookupByLibrary.simpleMessage(
+      "Protocol, server and live traffic for this session",
+    ),
+    "vpnDown": MessageLookupByLibrary.simpleMessage("Download"),
+    "vpnDuration": MessageLookupByLibrary.simpleMessage("Duration"),
+    "vpnEmptyRecent": MessageLookupByLibrary.simpleMessage(
+      "Servers you use will appear here",
     ),
     "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
       "Auto routes all system traffic through VpnService",
     ),
+    "vpnEnableLogs": MessageLookupByLibrary.simpleMessage("Enable logging"),
+    "vpnError": MessageLookupByLibrary.simpleMessage("Error"),
+    "vpnExit": MessageLookupByLibrary.simpleMessage("Public IP"),
+    "vpnFavorites": MessageLookupByLibrary.simpleMessage("Favorites"),
+    "vpnHome": MessageLookupByLibrary.simpleMessage("Home"),
+    "vpnHomeHint": MessageLookupByLibrary.simpleMessage(
+      "Connect and monitor your network in real time",
+    ),
+    "vpnInfo": MessageLookupByLibrary.simpleMessage("Session info"),
+    "vpnLocal": MessageLookupByLibrary.simpleMessage("Local IP"),
+    "vpnLogs": MessageLookupByLibrary.simpleMessage("Connection logs"),
+    "vpnLogsHint": MessageLookupByLibrary.simpleMessage("Logs and alerts"),
+    "vpnMessage": MessageLookupByLibrary.simpleMessage("Info"),
+    "vpnNavigation": MessageLookupByLibrary.simpleMessage("Navigation"),
+    "vpnNoLogs": MessageLookupByLibrary.simpleMessage("No connection logs"),
+    "vpnNoNodes": MessageLookupByLibrary.simpleMessage("No available servers"),
+    "vpnNoNotices": MessageLookupByLibrary.simpleMessage(
+      "No new announcements",
+    ),
+    "vpnNoResults": MessageLookupByLibrary.simpleMessage("No matching servers"),
+    "vpnNode": MessageLookupByLibrary.simpleMessage("Server"),
+    "vpnNodes": MessageLookupByLibrary.simpleMessage("Servers"),
+    "vpnNotices": MessageLookupByLibrary.simpleMessage("Announcements"),
+    "vpnNow": MessageLookupByLibrary.simpleMessage("Now"),
+    "vpnOff": MessageLookupByLibrary.simpleMessage("Disconnected"),
+    "vpnOn": MessageLookupByLibrary.simpleMessage("Connected"),
+    "vpnPeak": MessageLookupByLibrary.simpleMessage("Peak"),
+    "vpnPing": MessageLookupByLibrary.simpleMessage("Latency"),
+    "vpnPrivacy": MessageLookupByLibrary.simpleMessage("Privacy & settings"),
+    "vpnPrivacyHint": MessageLookupByLibrary.simpleMessage(
+      "Network and account preferences",
+    ),
+    "vpnProtocol": MessageLookupByLibrary.simpleMessage("Protocol"),
+    "vpnQuick": MessageLookupByLibrary.simpleMessage("Quick access"),
+    "vpnRecent": MessageLookupByLibrary.simpleMessage("Recent servers"),
+    "vpnRecommend": MessageLookupByLibrary.simpleMessage("Recommended"),
+    "vpnRecommendHint": MessageLookupByLibrary.simpleMessage(
+      "Based on measured latency",
+    ),
+    "vpnRetry": MessageLookupByLibrary.simpleMessage("Retry"),
+    "vpnSearch": MessageLookupByLibrary.simpleMessage(
+      "Search country, region or server",
+    ),
+    "vpnSecurity": MessageLookupByLibrary.simpleMessage("Security"),
+    "vpnSeeAll": MessageLookupByLibrary.simpleMessage("View all"),
+    "vpnServerGroups": MessageLookupByLibrary.simpleMessage("Manage groups"),
+    "vpnServers": MessageLookupByLibrary.simpleMessage("Server selection"),
+    "vpnServices": MessageLookupByLibrary.simpleMessage("More services"),
+    "vpnSession": MessageLookupByLibrary.simpleMessage("Current session"),
+    "vpnSettings": MessageLookupByLibrary.simpleMessage("Settings"),
+    "vpnSort": MessageLookupByLibrary.simpleMessage("By latency"),
+    "vpnSpeed": MessageLookupByLibrary.simpleMessage("Live speed"),
+    "vpnStar": MessageLookupByLibrary.simpleMessage("Favorite server"),
+    "vpnSwitch": MessageLookupByLibrary.simpleMessage("Switch"),
+    "vpnSwitchHint": MessageLookupByLibrary.simpleMessage(
+      "Select a server to switch",
+    ),
     "vpnSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
       "Attach HTTP proxy to VpnService",
+    ),
+    "vpnTimeout": MessageLookupByLibrary.simpleMessage(
+      "Server latency test timed out",
     ),
     "vpnTip": MessageLookupByLibrary.simpleMessage(
       "Changes take effect after restarting the VPN",
     ),
+    "vpnUp": MessageLookupByLibrary.simpleMessage("Upload"),
+    "vpnViewLogs": MessageLookupByLibrary.simpleMessage("View all logs"),
+    "vpnWarning": MessageLookupByLibrary.simpleMessage("Warning"),
     "walletBalance": MessageLookupByLibrary.simpleMessage("Balance"),
     "walletDetails": MessageLookupByLibrary.simpleMessage("Wallet Details"),
     "webDAVConfiguration": MessageLookupByLibrary.simpleMessage(
@@ -1185,7 +1281,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "withdrawCommission": MessageLookupByLibrary.simpleMessage(
       "Withdraw Commission",
     ),
-    "withdrawableAmount": m31,
+    "withdrawableAmount": m32,
     "withdrawalAvailable": MessageLookupByLibrary.simpleMessage(
       "Available commission can be withdrawn",
     ),
@@ -1594,7 +1690,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xboardReturnAfterPaymentAutoDetect": MessageLookupByLibrary.simpleMessage(
       "3. Return to app after payment, system will detect automatically",
     ),
-    "xboardRunningTime": m32,
+    "xboardRunningTime": m33,
     "xboardSecureEncryption": MessageLookupByLibrary.simpleMessage(
       "Secure encryption",
     ),

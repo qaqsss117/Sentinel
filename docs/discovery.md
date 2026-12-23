@@ -1,20 +1,18 @@
 # 官网与推荐站点
 
-`/discover` 是主导航第三栏「推荐站点」，替换原在线客服，手机底栏和桌面侧栏保持四项。
-用户菜单切换到同一个推荐站点栏；在线客服通过各主页面右上角入口打开 `/support`，返回保留原页面状态。
-首页的用量与有效期位于连接区域上方，官网快捷入口保留在首页，推荐站点页不显示官网卡片。
-官网默认 `https://vpn.donghuyun.top`；目录来自 Xboard 的 SentinelDiscovery 插件。
+「隐私与设置」的「更多服务」提供「推荐站点」「在线客服」和「访问官网」。用户菜单也可以打开推荐站点。在线客服通过 `/support` 打开，返回后保留原页面状态。
+官网地址为 `https://xn--zqs52kiwdf55am3ngt2a.xn--55qx5d`，从客户端的 `assets/config/xboard.config.yaml` 中读取 `xboard.app.website`。推荐站点目录来自 Xboard 的 SentinelDiscovery 插件。
 所有链接通过系统外部浏览器打开，不追加认证参数、账户信息或订阅链接。
 
 ## 配置与缓存
 
 SDK 原始 ConfigData、统一 ConfigModel 和两个面板适配器均支持 `discovery`。
 继续使用加密网关内的 `GET /api/v1/guest/comm/config`，不新增明文请求。
-`landing_page_url` 是独立官网设置，不读取面板 `app_url`。
+「访问官网」使用客户端配置，不受目录缓存、远程 `landing_page_url` 或面板 `app_url` 影响。
 
 - 分类为 search、video、social、ai、developer，分类内按 sort_order、id 升序。
 - 缺失、错误类型或非法的 discovery/站点字段不会破坏注册配置解码。
-- 进入首页快捷入口区域或切换回推荐站点栏时刷新，同一时刻的请求合并。
+- 进入或切回推荐站点页时刷新，同一时刻的请求合并。访问官网不会触发目录刷新。
 - SharedPreferences 的 `sentinel.discovery.v1` 保存上次成功目录；断网保留缓存并提示重试。
 - 成功收到空目录或缺少 discovery 时覆盖缓存，保证下架和插件停用生效。
 - 分类筛选与名称、域名、简介搜索在本地完成，无连通性检测。

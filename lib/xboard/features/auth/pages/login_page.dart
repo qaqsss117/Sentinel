@@ -1,5 +1,8 @@
 import 'package:fl_clash/xboard/services/services.dart';
 import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/entry_page.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/service_page_theme.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/style.dart';
 import 'package:fl_clash/xboard/features/initialization/initialization.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/legal/legal_pages.dart';
@@ -27,8 +30,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   bool _isPasswordVisible = false;
   late XBoardStorageService _storageService;
 
-  // 从配置文件加载的应用信息
-  String _appTitle = appName;
+  // 从配置文件加载的官网地址
   String _appWebsite = '';
 
   @override
@@ -42,13 +44,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     _initializeXBoard();
   }
 
-  /// 加载应用信息（标题和网站）
+  /// 加载应用信息（网站）
   Future<void> _loadAppInfo() async {
-    final title = await ConfigFileLoaderHelper.getAppTitle();
     final website = await ConfigFileLoaderHelper.getAppWebsite();
     if (mounted) {
       setState(() {
-        _appTitle = title;
         _appWebsite = website;
       });
     }
@@ -142,7 +142,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   void _navigateToRegister() async {
     await Navigator.of(
       context,
-    ).push(MaterialPageRoute(builder: (context) => const RegisterPage()));
+    ).push(
+      MaterialPageRoute(
+        builder: (context) => const ServicePageTheme(child: RegisterPage()),
+      ),
+    );
     _loadSavedCredentials();
     _initializeXBoard(); // 重新初始化
   }
@@ -150,28 +154,27 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   void _navigateToForgotPassword() async {
     await Navigator.of(
       context,
-    ).push(MaterialPageRoute(builder: (context) => const ForgotPasswordPage()));
+    ).push(
+      MaterialPageRoute(
+        builder: (context) =>
+            const ServicePageTheme(child: ForgotPasswordPage()),
+      ),
+    );
     _initializeXBoard(); // 重新初始化
   }
 
   @override
   Widget build(BuildContext context) {
     final initState = ref.watch(initializationProvider);
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        actions: [
-          const LanguageSelector(),
-          const SizedBox(width: 8),
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: _buildInitializationIndicator(initState),
-          ),
-        ],
-      ),
-      body: LoginLayout(
-        title: _appTitle,
+    return EntryPage(
+      title: appLocalizations.xboardLogin,
+      subtitle: appLocalizations.xboardEnjoyFastNetworkExperience,
+      actions: [
+        const LanguageSelector(),
+        const SizedBox(width: 8),
+        _buildInitializationIndicator(initState),
+      ],
+      child: LoginLayout(
         website: _appWebsite,
         child: _buildLoginForm(context, initState),
       ),
@@ -187,13 +190,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            appLocalizations.xboardLogin,
-            style: theme.textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 24),
           XBInputField(
             controller: _emailController,
             labelText: appLocalizations.xboardEmail,
@@ -322,25 +318,26 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   /// 构建初始化状态指示器
   Widget _buildInitializationIndicator(InitializationState initState) {
+    final palette = context.palette;
     Color statusColor;
     IconData statusIcon;
 
     switch (initState.status) {
       case InitializationStatus.checkingDomain:
       case InitializationStatus.initializingSDK:
-        statusColor = Colors.orange;
+        statusColor = palette.warn;
         statusIcon = Icons.sync;
         break;
       case InitializationStatus.ready:
-        statusColor = Colors.green;
+        statusColor = palette.accent;
         statusIcon = Icons.check_circle;
         break;
       case InitializationStatus.failed:
-        statusColor = Colors.red;
+        statusColor = VpnPalette.red;
         statusIcon = Icons.error;
         break;
       case InitializationStatus.idle:
-        statusColor = Colors.grey;
+        statusColor = palette.muted;
         statusIcon = Icons.dns;
         break;
     }

@@ -34,6 +34,7 @@ class _WithdrawDialogState extends ConsumerState<WithdrawDialog> {
     final double availableAmount = inviteState.availableCommission;  // 已经是元，不需要再除以100
 
     return AlertDialog(
+      scrollable: true,
       title: Text(appLocalizations.withdrawCommission),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -55,11 +56,11 @@ class _WithdrawDialogState extends ConsumerState<WithdrawDialog> {
                           key: ValueKey('loading'),
                         ),
                       )
-                    : const Icon(
+                    : Icon(
                         Icons.account_balance_wallet,
                         size: 48,
-                        color: Colors.blue,
-                        key: ValueKey('wallet'),
+                        color: Theme.of(context).colorScheme.primary,
+                        key: const ValueKey('wallet'),
                       ),
           ),
           const SizedBox(height: 16),
@@ -96,7 +97,7 @@ class _WithdrawDialogState extends ConsumerState<WithdrawDialog> {
           const SizedBox(height: 16),
           if (!_isWithdrawing && !_isSuccess) ...[
             DropdownButtonFormField<String>(
-              value: _selectedMethod,
+              initialValue: _selectedMethod,
               decoration: InputDecoration(
                 labelText: '提现方式',
                 border: const OutlineInputBorder(),
@@ -128,10 +129,7 @@ class _WithdrawDialogState extends ConsumerState<WithdrawDialog> {
             const SizedBox(height: 12),
             Text(
               '提现申请将通过工单系统提交，请等待管理员审核',
-              style: const TextStyle(
-                fontSize: 12,
-                color: Colors.grey,
-              ),
+              style: Theme.of(context).textTheme.bodySmall,
               textAlign: TextAlign.center,
             ),
           ],

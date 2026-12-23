@@ -1,0 +1,6 @@
+<svg viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="18.000000" height="18.000000" fill="none" customFrame="#000000">
+	<rect id="globe" width="18.000000" height="18.000000" x="0.000000" y="0.000000" />
+	<circle id="椭圆 1" cx="9" cy="9" r="7.5" stroke="rgb(95,110,128)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.500000" />
+	<path id="矢量 5" d="M6.34803 6.27082C5.88399 8.06069 5.88399 9.93931 6.34803 11.7292C6.81206 13.519 7.7248 15.161 9 16.5C10.2752 15.161 11.1879 13.519 11.652 11.7292C12.116 9.93931 12.116 8.06069 11.652 6.27082C11.1879 4.48095 10.2752 2.83896 9 1.5C7.7248 2.83896 6.81206 4.48095 6.34803 6.27082Z" fill-rule="nonzero" stroke="rgb(95,110,128)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.500000" />
+	<path id="矢量 6" d="M1.5 9L16.5 9" stroke="rgb(95,110,128)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.500000" />
+</svg>

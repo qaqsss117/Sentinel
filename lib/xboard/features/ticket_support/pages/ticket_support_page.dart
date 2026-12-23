@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fl_clash/l10n/l10n.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/style.dart';
 import 'package:fl_clash/xboard/utils/xboard_notification.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_xboard_sdk/flutter_xboard_sdk.dart';
@@ -241,16 +242,18 @@ class _TicketSupportPageState extends State<TicketSupportPage> {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
-    final scaffold = Scaffold(
+    final desktop = context.wide;
+    return Scaffold(
       appBar: AppBar(
         title: Text(localizations.onlineSupportTitle),
         actions: [
-          IconButton(
-            onPressed: _tickets.isEmpty ? null : _showTicketHistory,
-            tooltip: localizations.ticketHistory,
-            icon: const Icon(Icons.history),
-          ),
-          if (!_hasOpenTicket)
+          if (!desktop)
+            IconButton(
+              onPressed: _tickets.isEmpty ? null : _showTicketHistory,
+              tooltip: localizations.ticketHistory,
+              icon: const Icon(Icons.history),
+            ),
+          if (!desktop && !_hasOpenTicket)
             IconButton(
               onPressed: _isCreating ? null : _createTicket,
               tooltip: localizations.ticketNew,
@@ -258,13 +261,31 @@ class _TicketSupportPageState extends State<TicketSupportPage> {
             ),
         ],
       ),
-      body: LayoutBuilder(
-        builder: (context, constraints) =>
-            _buildBody(constraints.maxWidth >= 900),
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1240),
+            child: LayoutBuilder(
+              builder: (context, constraints) => Column(
+                children: [
+                  _RefundNotice(compact: constraints.maxHeight < 430),
+                  Expanded(
+                    child: Padding(
+                      padding: desktop
+                          ? const EdgeInsets.fromLTRB(24, 4, 24, 20)
+                          : EdgeInsets.zero,
+                      child: _buildBody(desktop),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
-
-    return scaffold;
   }
 
   Widget _buildBody(bool isDesktop) {
@@ -296,28 +317,112 @@ class _TicketSupportPageState extends State<TicketSupportPage> {
     return Row(
       children: [
         SizedBox(
-          width: 300,
-          child: Column(
-            children: [
-              _SupportHeader(
-                canCreate: !_hasOpenTicket,
-                isCreating: _isCreating,
-                onCreate: _createTicket,
-              ),
-              const Divider(height: 1),
-              Expanded(
-                child: _TicketList(
-                  tickets: _tickets,
-                  selectedTicketId: _selectedTicketId,
-                  onSelected: _selectTicketById,
+          width: (MediaQuery.sizeOf(context).width * .29).clamp(240.0, 300.0),
+          child: Panel(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                _SupportHeader(
+                  canCreate: !_hasOpenTicket,
+                  isCreating: _isCreating,
+                  onCreate: _createTicket,
                 ),
-              ),
-            ],
+                const Divider(height: 1),
+                Expanded(
+                  child: _TicketList(
+                    tickets: _tickets,
+                    selectedTicketId: _selectedTicketId,
+                    onSelected: _selectTicketById,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        const VerticalDivider(width: 1),
-        Expanded(child: conversation),
+        const SizedBox(width: 16),
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: Panel(padding: EdgeInsets.zero, child: conversation),
+          ),
+        ),
       ],
+    );
+  }
+}
+
+class _RefundNotice extends StatelessWidget {
+  const _RefundNotice({required this.compact});
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final t = context.strings;
+    final title = t.ticketRefundNoticeTitle;
+    final message = t.ticketRefundNoticeBody;
+    final showMessage =
+        !compact && MediaQuery.textScalerOf(context).scale(12) <= 16;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        context.wide ? 24 : 16,
+        4,
+        context.wide ? 24 : 16,
+        8,
+      ),
+      child: DecoratedBox(
+        decoration: p.box(
+          14,
+          fill: p.warnSurface,
+          line: p.warn.withValues(alpha: .28),
+        ),
+        child: Touch(
+          onTap: () => showDialog<void>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              scrollable: true,
+              title: Text(title),
+              content: Text(message),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: Text(MaterialLocalizations.of(ctx).closeButtonLabel),
+                ),
+              ],
+            ),
+          ),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                Icon(Icons.info_outline, size: 18, color: p.warn),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: p.type(13, color: p.text, bold: true),
+                      ),
+                      if (showMessage) ...[
+                        const SizedBox(height: 3),
+                        Text(message, style: p.type(12, color: p.secondary)),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Glyph.next.icon(14, p.secondary),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -342,8 +447,8 @@ class _SupportHeader extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              localizations.onlineSupportTitle,
-              style: Theme.of(context).textTheme.titleLarge,
+              localizations.ticketHistory,
+              style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
           IconButton.filledTonal(
@@ -392,39 +497,65 @@ class _TicketList extends StatelessWidget {
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.all(10),
       itemCount: tickets.length,
       separatorBuilder: (_, _) => const SizedBox(height: 2),
       itemBuilder: (context, index) {
         final ticket = tickets[index];
         final isOpen = ticket.status == 0;
-        return ListTile(
-          selected: ticket.id == selectedTicketId,
-          selectedTileColor: Theme.of(context).colorScheme.secondaryContainer,
-          leading: CircleAvatar(
-            backgroundColor: isOpen
-                ? Theme.of(context).colorScheme.primaryContainer
-                : Theme.of(context).colorScheme.surfaceContainer,
-            child: Icon(isOpen ? Icons.forum_outlined : Icons.lock_outline),
+        final p = context.palette;
+        final active = ticket.id == selectedTicketId;
+        final color = active ? p.accent : p.secondary;
+        final status = !isOpen
+            ? localizations.ticketStatusClosed
+            : ticket.replyStatus == 0
+            ? localizations.ticketSupportReplied
+            : localizations.ticketWaitingSupport;
+        return DecoratedBox(
+          decoration: p.box(12, fill: active ? p.tint : Colors.transparent),
+          child: Touch(
+            selected: active,
+            onTap: () => onSelected(ticket.id),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        isOpen ? Icons.forum_outlined : Icons.lock_outline,
+                        color: color,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          ticket.subject,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: p.type(13, bold: true),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    alignment: WrapAlignment.spaceBetween,
+                    children: [
+                      Text(status, style: p.type(11, color: color)),
+                      Text(
+                        _formatTicketTime(context, ticket.updatedAt),
+                        style: p.type(11, color: p.secondary),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ),
-          title: Text(
-            ticket.subject,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          subtitle: Text(
-            isOpen
-                ? (ticket.replyStatus == 0
-                      ? localizations.ticketSupportReplied
-                      : localizations.ticketWaitingSupport)
-                : localizations.ticketStatusClosed,
-            maxLines: 1,
-          ),
-          trailing: Text(
-            _formatTicketTime(context, ticket.updatedAt),
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
-          onTap: () => onSelected(ticket.id),
         );
       },
     );
@@ -453,59 +584,69 @@ class _TicketConversation extends StatelessWidget {
   final Future<void> Function() onRefresh;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(builder: _conversation);
+
+  Widget _conversation(BuildContext context, BoxConstraints constraints) {
     final localizations = AppLocalizations.of(context);
     final isOpen = ticket.status == 0;
+    final compact = isOpen && constraints.maxHeight < 280;
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      ticket.subject,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      isOpen
-                          ? localizations.ticketStatusOpen
-                          : localizations.ticketStatusClosed,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: isOpen
-                            ? Theme.of(context).colorScheme.primary
-                            : Theme.of(context).colorScheme.onSurfaceVariant,
+        if (!compact) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 10, 12, 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        ticket.subject,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 2),
+                      Text(
+                        isOpen
+                            ? localizations.ticketStatusOpen
+                            : localizations.ticketStatusClosed,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              color: isOpen
+                                  ? Theme.of(context).colorScheme.primary
+                                  : Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                            ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              IconButton(
-                onPressed: onRefresh,
-                tooltip: localizations.xboardRetry,
-                icon: const Icon(Icons.refresh),
-              ),
-              if (isOpen)
                 IconButton(
-                  onPressed: isClosing ? null : onClose,
-                  tooltip: localizations.ticketClose,
-                  icon: isClosing
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.lock_outline),
+                  onPressed: onRefresh,
+                  tooltip: localizations.xboardRetry,
+                  icon: const Icon(Icons.refresh),
                 ),
-            ],
+                if (isOpen)
+                  IconButton(
+                    onPressed: isClosing ? null : onClose,
+                    tooltip: localizations.ticketClose,
+                    icon: isClosing
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.lock_outline),
+                  ),
+              ],
+            ),
           ),
-        ),
-        const Divider(height: 1),
+          const Divider(height: 1),
+        ],
         Expanded(
           child: RefreshIndicator(
             onRefresh: onRefresh,
@@ -520,10 +661,13 @@ class _TicketConversation extends StatelessWidget {
           ),
         ),
         if (isOpen)
-          _MessageComposer(
-            controller: messageController,
-            isSending: isSending,
-            onSend: onSend,
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: constraints.maxHeight * .5),
+            child: _MessageComposer(
+              controller: messageController,
+              isSending: isSending,
+              onSend: onSend,
+            ),
           )
         else
           Container(
@@ -560,7 +704,7 @@ class _MessageBubble extends StatelessWidget {
         decoration: BoxDecoration(
           color: message.isMe
               ? colorScheme.primaryContainer
-              : colorScheme.surfaceContainer,
+              : colorScheme.surfaceContainerHigh,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(18),
             topRight: const Radius.circular(18),
@@ -659,7 +803,7 @@ class _EmptyConversation extends StatelessWidget {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -707,7 +851,7 @@ class _TicketError extends StatelessWidget {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,

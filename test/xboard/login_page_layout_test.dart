@@ -4,11 +4,15 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/xboard/features/auth/pages/login_page.dart';
 import 'package:fl_clash/xboard/features/initialization/initialization.dart';
 import 'package:fl_clash/xboard/infrastructure/storage/shared_prefs_storage.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/entry_page.dart';
+import 'package:fl_clash/xboard/router/auth_redirect.dart';
+import 'package:fl_clash/xboard/router/routes.dart';
 import 'package:fl_clash/xboard/services/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _ReadyInitializationNotifier extends XBoardInitializationNotifier {
@@ -57,6 +61,59 @@ Future<void> _pumpLogin(WidgetTester tester, Size size) async {
 }
 
 void main() {
+  testWidgets('production routes replace the loading page with login', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1200, 800);
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final storage = await SharedPrefsStorage.create();
+    final initialized = ValueNotifier(false);
+    final router = GoRouter(
+      routes: routes,
+      refreshListenable: initialized,
+      redirect: (_, state) => redirectForAuth(
+        path: state.uri.path,
+        isInitialized: initialized.value,
+        isAuthenticated: false,
+      ),
+    );
+    addTearDown(initialized.dispose);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          storageServiceProvider.overrideWithValue(
+            XBoardStorageService(storage),
+          ),
+          initializationProvider.overrideWith(_ReadyInitializationNotifier.new),
+          appSettingProvider.overrideWith(_TestAppSetting.new),
+        ],
+        child: MaterialApp.router(
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          supportedLocales: const [Locale('zh', 'CN')],
+          locale: const Locale('zh', 'CN'),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(StartupView), findsOneWidget);
+
+    initialized.value = true;
+    await tester.pumpAndSettle();
+    expect(find.byType(StartupView), findsNothing);
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('desktop places branding beside a compact login form', (
     tester,
   ) async {

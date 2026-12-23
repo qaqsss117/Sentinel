@@ -1,27 +1,31 @@
-import '../theme/sentinel_theme.dart';
-import '../theme/sentinel_widgets.dart';
 import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/entry_page.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/service_page_theme.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/style.dart';
 
 import 'legal_consent_store.dart';
 import 'legal_documents.dart';
 
-Future<void> ensureLegalConsent() async {
+/// Uses [present] to show the consent page only when it is still required.
+Future<void> ensureLegalConsent(ValueChanged<Widget> present) async {
   if (await LegalConsentStore.isAccepted()) {
     return;
   }
 
   final accepted = Completer<void>();
-  runApp(_LegalBootstrapApp(onAccepted: accepted.complete));
+  present(LegalConsentPage(onAccepted: accepted.complete));
   await accepted.future;
 }
 
 Future<void> showLegalDocument(BuildContext context, LegalDocumentType type) {
   return Navigator.of(context).push<void>(
-    MaterialPageRoute(builder: (_) => LegalDocumentPage(type: type)),
+    MaterialPageRoute(
+      builder: (_) => ServicePageTheme(child: LegalDocumentPage(type: type)),
+    ),
   );
 }
 
@@ -134,25 +138,6 @@ class LegalLinks extends StatelessWidget {
   }
 }
 
-class _LegalBootstrapApp extends StatelessWidget {
-  const _LegalBootstrapApp({required this.onAccepted});
-
-  final VoidCallback onAccepted;
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: '哨兵加速器 / SentinelVPN',
-      themeMode: ThemeMode.dark,
-      theme: SentinelTheme.build(brightness: Brightness.light),
-      darkTheme: SentinelTheme.build(brightness: Brightness.dark),
-      builder: (context, child) => SentinelBackground(child: child!),
-      home: LegalConsentPage(onAccepted: onAccepted),
-    );
-  }
-}
-
 class LegalConsentPage extends StatefulWidget {
   const LegalConsentPage({required this.onAccepted, super.key});
 
@@ -192,62 +177,47 @@ class _LegalConsentPageState extends State<LegalConsentPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 620),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Icon(Icons.shield_outlined, size: 56),
-                  const SizedBox(height: 20),
-                  Text(
-                    '用户协议与隐私政策',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Terms of Service & Privacy Policy',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 24),
-                  const Text(
-                    '使用哨兵加速器前，请阅读并同意下列文件。我们会处理账户、设备、订阅、交易、网络连接和诊断信息以提供及保护服务。协议内容存储在客户端内，可离线查看。\n\nBefore using SentinelVPN, please review and accept the documents below. We process account, device, subscription, transaction, network connection, and diagnostic data to provide and secure the service. The documents are built into the client and can be viewed offline.',
-                  ),
-                  const SizedBox(height: 16),
-                  LegalLinks(
-                    key: const Key('legal-consent-links'),
-                    checked: _checked,
-                    onChecked: _saving
-                        ? null
-                        : (value) => setState(() => _checked = value ?? false),
-                  ),
-                  const SizedBox(height: 20),
-                  FilledButton(
-                    key: const Key('legal-consent-accept'),
-                    onPressed: _checked && !_saving ? _accept : null,
-                    child: _saving
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text('同意并继续 / Agree and Continue'),
-                  ),
-                  const SizedBox(height: 8),
-                  TextButton(
-                    onPressed: _saving ? null : _decline,
-                    child: const Text('不同意并退出 / Decline and Exit'),
-                  ),
-                ],
+    final compact = MediaQuery.sizeOf(context).height < 720;
+    return EntryPage(
+      title: '用户协议与隐私政策',
+      subtitle: 'Terms of Service & Privacy Policy',
+      child: EntryBody(
+        maxWidth: 620,
+        child: Panel(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(child: BrandRing(size: compact ? 56 : 88)),
+              SizedBox(height: compact ? 14 : 20),
+              const Text(
+                '使用哨兵加速器前，请阅读并同意下列文件。我们会处理账户、设备、订阅、交易、网络连接和诊断信息以提供及保护服务。协议内容存储在客户端内，可离线查看。\n\nBefore using SentinelVPN, please review and accept the documents below. We process account, device, subscription, transaction, network connection, and diagnostic data to provide and secure the service. The documents are built into the client and can be viewed offline.',
               ),
-            ),
+              const SizedBox(height: 16),
+              LegalLinks(
+                key: const Key('legal-consent-links'),
+                checked: _checked,
+                onChecked: _saving
+                    ? null
+                    : (value) => setState(() => _checked = value ?? false),
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                key: const Key('legal-consent-accept'),
+                onPressed: _checked && !_saving ? _accept : null,
+                child: _saving
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('同意并继续 / Agree and Continue'),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: _saving ? null : _decline,
+                child: const Text('不同意并退出 / Decline and Exit'),
+              ),
+            ],
           ),
         ),
       ),

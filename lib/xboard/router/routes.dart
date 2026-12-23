@@ -1,5 +1,4 @@
 import 'package:fl_clash/xboard/features/subscription/pages/xboard_home_page.dart';
-import 'package:fl_clash/xboard/features/subscription/pages/subscription_page.dart';
 import 'package:fl_clash/xboard/features/payment/pages/plans.dart';
 import 'package:fl_clash/xboard/features/payment/pages/plan_purchase_page.dart';
 import 'package:fl_clash/xboard/features/payment/pages/payment_gateway_page.dart';
@@ -11,6 +10,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'shell_layout.dart';
+import '../features/connection/pages/servers_page.dart';
+import '../features/connection/pages/details_page.dart';
+import '../features/connection/pages/privacy_page.dart';
+import '../features/connection/widgets/entry_page.dart';
+import '../features/connection/widgets/service_page_theme.dart';
 import '../features/discovery/discovery_page.dart';
 
 /// XBoard 路由定义
@@ -21,7 +25,8 @@ final List<RouteBase> routes = [
   GoRoute(
     path: '/support',
     name: 'support',
-    builder: (context, state) => const TicketSupportPage(),
+    builder: (context, state) =>
+        const ServicePageTheme(child: TicketSupportPage()),
   ),
   // StatefulShellRoute - 包含侧边栏的主框架，保持各分支状态
   StatefulShellRoute.indexedStack(
@@ -40,6 +45,21 @@ final List<RouteBase> routes = [
           ),
         ],
       ),
+
+      for (final branch in const [
+        ('/servers', 'servers', ServersPage()),
+        ('/details', 'details', DetailsPage()),
+        ('/settings', 'settings', PrivacyPage()),
+      ])
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: branch.$1,
+              name: branch.$2,
+              pageBuilder: (_, _) => NoTransitionPage(child: branch.$3),
+            ),
+          ],
+        ),
 
       // 套餐列表分支
       StatefulShellBranch(
@@ -85,7 +105,9 @@ final List<RouteBase> routes = [
     name: 'plan_purchase',
     pageBuilder: (context, state) {
       final plan = state.extra as DomainPlan;
-      return MaterialPage(child: PlanPurchasePage(plan: plan));
+      return MaterialPage(
+        child: ServicePageTheme(child: PlanPurchasePage(plan: plan)),
+      );
     },
   ),
 
@@ -96,35 +118,35 @@ final List<RouteBase> routes = [
     pageBuilder: (context, state) {
       final params = state.extra as Map<String, dynamic>?;
       return MaterialPage(
-        child: PaymentGatewayPage(
-          paymentUrl: params?['paymentUrl'] as String? ?? '',
-          tradeNo: params?['tradeNo'] as String? ?? '',
+        child: ServicePageTheme(
+          child: PaymentGatewayPage(
+            paymentUrl: params?['paymentUrl'] as String? ?? '',
+            tradeNo: params?['tradeNo'] as String? ?? '',
+          ),
         ),
       );
     },
-  ),
-
-  // 订阅详情页面
-  GoRoute(
-    path: '/subscription',
-    name: 'subscription',
-    pageBuilder: (context, state) =>
-        const MaterialPage(child: SubscriptionPage()),
   ),
 
   // 登录页面
   GoRoute(
     path: '/login',
     name: 'login',
-    pageBuilder: (context, state) => const MaterialPage(child: LoginPage()),
+    pageBuilder: (context, state) => NoTransitionPage(
+      // Without distinct keys the navigator would keep showing the old page.
+      key: state.pageKey,
+      child: const ServicePageTheme(child: LoginPage()),
+    ),
   ),
 
   // 加载页面
   GoRoute(
     path: '/loading',
     name: 'loading',
-    pageBuilder: (context, state) => const MaterialPage(
-      child: Scaffold(body: Center(child: CircularProgressIndicator())),
+    pageBuilder: (context, state) => NoTransitionPage(
+      // Without distinct keys the navigator would keep showing the old page.
+      key: state.pageKey,
+      child: const ServicePageTheme(child: StartupView()),
     ),
   ),
 ];

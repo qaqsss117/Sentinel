@@ -1,4 +1,5 @@
 import '../widgets/login_layout.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/entry_page.dart';
 import 'package:fl_clash/xboard/features/auth/auth.dart';
 import 'package:flutter_xboard_sdk/flutter_xboard_sdk.dart';
 import 'package:fl_clash/common/common.dart';
@@ -224,9 +225,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
 
     // 处理异步加载状态
     return configAsync.when(
-      loading: () => Scaffold(
-        backgroundColor: Colors.transparent,
-        body: const Center(child: CircularProgressIndicator()),
+      loading: () => EntryPage(
+        title: appLocalizations.createAccount,
+        subtitle: appLocalizations.fillInfoToRegister,
+        child: const Center(child: CircularProgressIndicator()),
       ),
       error: (error, stack) => _buildPage(context, colorScheme, null),
       data: (config) => _buildPage(context, colorScheme, config),
@@ -238,23 +240,16 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     ColorScheme colorScheme,
     ConfigModel? config,
   ) {
-    return Scaffold(
-      appBar: AppBar(title: Text(appLocalizations.createAccount)),
-      body: LoginLayout(
-        title: appLocalizations.createAccount,
+    return EntryPage(
+      title: appLocalizations.createAccount,
+      subtitle: appLocalizations.fillInfoToRegister,
+      child: LoginLayout(
         website: 'SentinelVPN',
         child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                appLocalizations.fillInfoToRegister,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 32),
               XBInputField(
                 controller: _emailController,
                 labelText: appLocalizations.emailAddress,
@@ -389,7 +384,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 width: double.infinity,
                 height: 48,
                 child: _isRegistering
-                    ? ElevatedButton(
+                    ? FilledButton(
                         onPressed: null,
                         child: const SizedBox(
                           width: 20,
@@ -397,22 +392,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
                       )
-                    : ElevatedButton(
+                    : FilledButton(
                         onPressed: _acceptedLegal ? _register : null,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: colorScheme.primary,
-                          foregroundColor: colorScheme.onPrimary,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: Text(
-                          appLocalizations.registerAccount,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                        child: Text(appLocalizations.registerAccount),
                       ),
               ),
               const SizedBox(height: 24),
@@ -438,7 +420,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
             ],
           ),
         ),

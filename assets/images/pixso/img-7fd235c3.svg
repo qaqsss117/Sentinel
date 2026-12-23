@@ -1,0 +1,6 @@
+<svg viewBox="0 0 13 13" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="13.000000" height="13.000000" fill="none" customFrame="#000000">
+	<rect id="timer" width="13.000000" height="13.000000" x="0.000000" y="0.000000" />
+	<line id="直线 5" x1="5.41662598" x2="7.58329296" y1="1.08331299" y2="1.08331299" stroke="rgb(122,154,138)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.083333" />
+	<line id="直线 6" x1="0" x2="2.29809713" y1="0" y2="0" stroke="rgb(122,154,138)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.083333" transform="matrix(0.707107,-0.707107,0.707107,0.707107,6.5,7.58331)" />
+	<circle id="椭圆 38" cx="6.49995947" cy="7.58333349" r="4.33333349" stroke="rgb(122,154,138)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.083333" />
+</svg>

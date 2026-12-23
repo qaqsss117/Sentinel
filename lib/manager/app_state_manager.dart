@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -112,6 +113,8 @@ class AppEnvManager extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Windows shows the environment next to the caption buttons.
+    if (Platform.isWindows) return child;
     if (kDebugMode) {
       if (globalState.isPre) {
         return Banner(

@@ -1,3 +1,4 @@
+import 'package:fl_clash/xboard/widgets/navigation/mobile_navigation_bar.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -7,6 +8,7 @@ import 'package:fl_clash/xboard/features/discovery/discovery_links.dart';
 import 'package:fl_clash/xboard/features/discovery/discovery_page.dart';
 import 'package:fl_clash/xboard/features/discovery/discovery_provider.dart';
 import 'package:fl_clash/xboard/features/discovery/discovery_shortcuts.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/service_page_theme.dart';
 import 'package:fl_clash/xboard/features/discovery/discovery_store.dart';
 import 'package:fl_clash/xboard/features/invite/widgets/user_menu_widget.dart';
 import 'package:fl_clash/xboard/router/shell_layout.dart';
@@ -83,7 +85,9 @@ Future<void> _mount(
           locale: const Locale('en'),
           supportedLocales: AppLocalizations.delegate.supportedLocales,
           localizationsDelegates: _delegates,
-          home: DiscoveryPage(launcher: launcher ?? (_) async => true),
+          home: ServicePageTheme(
+            child: DiscoveryPage(launcher: launcher ?? (_) async => true),
+          ),
         ),
       ),
     ),
@@ -105,6 +109,35 @@ void main() {
             .load();
       }
     }
+  });
+
+  testWidgets('settings website link uses the configured official domain', (
+    tester,
+  ) async {
+    Uri? opened;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [discoveryProvider.overrideWith((_) => _store())],
+        child: MaterialApp(
+          theme: SentinelTheme.build(brightness: Brightness.light),
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.delegate.supportedLocales,
+          localizationsDelegates: _delegates,
+          home: Scaffold(
+            body: DiscoveryShortcuts(
+              launcher: (uri) async {
+                opened = uri;
+                return true;
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Visit website'));
+    await tester.pumpAndSettle();
+    expect(opened, Uri.parse('https://xn--zqs52kiwdf55am3ngt2a.xn--55qx5d'));
   });
 
   for (final size in [const Size(390, 844), const Size(1440, 1000)]) {
@@ -274,6 +307,12 @@ void main() {
                   ),
                 ],
               ),
+              for (final path in ['/servers', '/details', '/settings'])
+                StatefulShellBranch(
+                  routes: [
+                    GoRoute(path: path, builder: (_, _) => const Scaffold()),
+                  ],
+                ),
               StatefulShellBranch(
                 routes: [
                   GoRoute(path: '/plans', builder: (_, _) => const Scaffold()),
@@ -319,12 +358,18 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'keep home state');
       expect(find.text('Visit website'), findsOneWidget);
-      await tester.tap(find.text('Recommended sites'));
+      await tester.tap(find.byIcon(Icons.person));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.widgetWithText(PopupMenuItem<String>, 'Recommended sites'),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(DiscoveryPage), findsOneWidget);
       expect(
-        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        2,
+        tester
+            .widget<MobileNavigationBar>(find.byType(MobileNavigationBar))
+            .selectedIndex,
+        5,
       );
       expect(find.text('Visit website'), findsNothing);
       await tester.enterText(find.byType(TextField), 'GitHub');
@@ -333,14 +378,14 @@ void main() {
       await tester.tap(find.byTooltip('Support'));
       await tester.pumpAndSettle();
       expect(find.text('Support page'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(MobileNavigationBar), findsNothing);
       await tester.pageBack();
       await tester.pumpAndSettle();
       expect(find.text('Google'), findsNothing);
       expect(find.widgetWithText(TextField, 'GitHub'), findsOneWidget);
       tester
-          .widget<NavigationBar>(find.byType(NavigationBar))
-          .onDestinationSelected!(0);
+          .widget<MobileNavigationBar>(find.byType(MobileNavigationBar))
+          .onDestinationSelected(0);
       await tester.pumpAndSettle();
       expect(find.text('keep home state'), findsOneWidget);
       await tester.tap(find.byIcon(Icons.person));
@@ -351,8 +396,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(DiscoveryPage), findsOneWidget);
       expect(
-        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        2,
+        tester
+            .widget<MobileNavigationBar>(find.byType(MobileNavigationBar))
+            .selectedIndex,
+        5,
       );
       expect(find.widgetWithText(TextField, 'GitHub'), findsOneWidget);
       expect(fetches, greaterThan(fetchesBefore));

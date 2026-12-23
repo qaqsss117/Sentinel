@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../features/connection/widgets/style.dart';
+import '../features/connection/widgets/service_page_theme.dart';
 import '../widgets/navigation/desktop_navigation_rail.dart';
 import '../widgets/navigation/mobile_navigation_bar.dart';
 
@@ -9,11 +11,7 @@ class AdaptiveShellLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final platform = Theme.of(context).platform;
-    final desktop =
-        platform == TargetPlatform.windows ||
-        platform == TargetPlatform.linux ||
-        platform == TargetPlatform.macOS;
+    final desktop = context.desktop;
     void select(int index) => child.goBranch(index);
     return PopScope(
       canPop: desktop || child.currentIndex == 0,
@@ -23,16 +21,19 @@ class AdaptiveShellLayout extends StatelessWidget {
       child: desktop
           ? Row(
               children: [
-                DesktopNavigationRail(
-                  selectedIndex: child.currentIndex,
-                  onDestinationSelected: select,
-                  extended: MediaQuery.sizeOf(context).width >= 1200,
+                Material(
+                  color: context.palette.sidebar,
+                  child: DesktopNavigationRail(
+                    selectedIndex: child.currentIndex,
+                    onDestinationSelected: select,
+                    extended: context.wide,
+                  ),
                 ),
-                Expanded(child: child),
+                Expanded(child: ServicePageTheme(child: child)),
               ],
             )
           : Scaffold(
-              body: child,
+              body: ServicePageTheme(child: child),
               bottomNavigationBar: MobileNavigationBar(
                 selectedIndex: child.currentIndex,
                 onDestinationSelected: select,

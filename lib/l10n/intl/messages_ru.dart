@@ -59,7 +59,9 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m29(label) => "${label} должен быть URL";
 
-  static String m32(time) => "Время работы: ${time}";
+  static String m31(count) => "Всего ${count}";
+
+  static String m33(time) => "Время работы: ${time}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -853,6 +855,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "ticketPriorityHigh": MessageLookupByLibrary.simpleMessage("Высокий"),
     "ticketPriorityLow": MessageLookupByLibrary.simpleMessage("Низкий"),
     "ticketPriorityNormal": MessageLookupByLibrary.simpleMessage("Обычный"),
+    "ticketRefundNoticeBody": MessageLookupByLibrary.simpleMessage(
+      "Все возвраты обрабатываются в течение 24 часов. Если вернуть деньги исходным способом оплаты не получится, мы отправим красный конверт Alipay с кодом для получения.",
+    ),
+    "ticketRefundNoticeTitle": MessageLookupByLibrary.simpleMessage(
+      "Возврат средств",
+    ),
     "ticketStatusClosed": MessageLookupByLibrary.simpleMessage("Закрыта"),
     "ticketStatusOpen": MessageLookupByLibrary.simpleMessage("В работе"),
     "ticketSubject": MessageLookupByLibrary.simpleMessage("Тема"),
@@ -935,18 +943,110 @@ class MessageLookup extends MessageLookupByLibrary {
     "value": MessageLookupByLibrary.simpleMessage("Значение"),
     "vibrantScheme": MessageLookupByLibrary.simpleMessage("Яркие"),
     "view": MessageLookupByLibrary.simpleMessage("Просмотр"),
+    "vpnAbout": MessageLookupByLibrary.simpleMessage("О приложении"),
+    "vpnAccount": MessageLookupByLibrary.simpleMessage("Аккаунт и подписка"),
+    "vpnAll": MessageLookupByLibrary.simpleMessage("Все серверы"),
+    "vpnAuto": MessageLookupByLibrary.simpleMessage("Автоподключение"),
+    "vpnChart": MessageLookupByLibrary.simpleMessage("Трафик"),
+    "vpnClear": MessageLookupByLibrary.simpleMessage("Очистить"),
+    "vpnClose": MessageLookupByLibrary.simpleMessage(
+      "Закрывать старые соединения",
+    ),
+    "vpnCloseHint": MessageLookupByLibrary.simpleMessage(
+      "Переподключаться при смене сервера",
+    ),
+    "vpnConnection": MessageLookupByLibrary.simpleMessage("Подключение"),
+    "vpnCount": m31,
+    "vpnCurrent": MessageLookupByLibrary.simpleMessage("Текущий"),
+    "vpnDefault": MessageLookupByLibrary.simpleMessage("По умолчанию"),
     "vpnDesc": MessageLookupByLibrary.simpleMessage(
       "Изменение настроек, связанных с VPN",
+    ),
+    "vpnDetails": MessageLookupByLibrary.simpleMessage("Сеанс"),
+    "vpnDetailsHint": MessageLookupByLibrary.simpleMessage(
+      "Протокол, сервер и трафик сеанса",
+    ),
+    "vpnDown": MessageLookupByLibrary.simpleMessage("Приём"),
+    "vpnDuration": MessageLookupByLibrary.simpleMessage("Длительность"),
+    "vpnEmptyRecent": MessageLookupByLibrary.simpleMessage(
+      "Здесь появятся использованные серверы",
     ),
     "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
       "Автоматически направляет весь системный трафик через VpnService",
     ),
+    "vpnEnableLogs": MessageLookupByLibrary.simpleMessage("Включить журнал"),
+    "vpnError": MessageLookupByLibrary.simpleMessage("Ошибка"),
+    "vpnExit": MessageLookupByLibrary.simpleMessage("Внешний IP"),
+    "vpnFavorites": MessageLookupByLibrary.simpleMessage("Избранное"),
+    "vpnHome": MessageLookupByLibrary.simpleMessage("Главная"),
+    "vpnHomeHint": MessageLookupByLibrary.simpleMessage(
+      "Подключение и мониторинг сети",
+    ),
+    "vpnInfo": MessageLookupByLibrary.simpleMessage("Сведения о сеансе"),
+    "vpnLocal": MessageLookupByLibrary.simpleMessage("Локальный IP"),
+    "vpnLogs": MessageLookupByLibrary.simpleMessage("Журнал"),
+    "vpnLogsHint": MessageLookupByLibrary.simpleMessage(
+      "Журнал и предупреждения",
+    ),
+    "vpnMessage": MessageLookupByLibrary.simpleMessage("Инфо"),
+    "vpnNavigation": MessageLookupByLibrary.simpleMessage("Навигация"),
+    "vpnNoLogs": MessageLookupByLibrary.simpleMessage("Нет записей"),
+    "vpnNoNodes": MessageLookupByLibrary.simpleMessage(
+      "Нет доступных серверов",
+    ),
+    "vpnNoNotices": MessageLookupByLibrary.simpleMessage(
+      "Нет новых уведомлений",
+    ),
+    "vpnNoResults": MessageLookupByLibrary.simpleMessage("Серверы не найдены"),
+    "vpnNode": MessageLookupByLibrary.simpleMessage("Сервер"),
+    "vpnNodes": MessageLookupByLibrary.simpleMessage("Серверы"),
+    "vpnNotices": MessageLookupByLibrary.simpleMessage("Уведомления"),
+    "vpnNow": MessageLookupByLibrary.simpleMessage("Сейчас"),
+    "vpnOff": MessageLookupByLibrary.simpleMessage("Отключено"),
+    "vpnOn": MessageLookupByLibrary.simpleMessage("Подключено"),
+    "vpnPeak": MessageLookupByLibrary.simpleMessage("Пик"),
+    "vpnPing": MessageLookupByLibrary.simpleMessage("Задержка"),
+    "vpnPrivacy": MessageLookupByLibrary.simpleMessage("Конфиденциальность"),
+    "vpnPrivacyHint": MessageLookupByLibrary.simpleMessage(
+      "Настройки сети и аккаунта",
+    ),
+    "vpnProtocol": MessageLookupByLibrary.simpleMessage("Протокол"),
+    "vpnQuick": MessageLookupByLibrary.simpleMessage("Быстрый доступ"),
+    "vpnRecent": MessageLookupByLibrary.simpleMessage("Недавние серверы"),
+    "vpnRecommend": MessageLookupByLibrary.simpleMessage("Рекомендуемые"),
+    "vpnRecommendHint": MessageLookupByLibrary.simpleMessage(
+      "По результатам замеров",
+    ),
+    "vpnRetry": MessageLookupByLibrary.simpleMessage("Повторить"),
+    "vpnSearch": MessageLookupByLibrary.simpleMessage(
+      "Страна, регион или сервер",
+    ),
+    "vpnSecurity": MessageLookupByLibrary.simpleMessage("Защита"),
+    "vpnSeeAll": MessageLookupByLibrary.simpleMessage("Показать все"),
+    "vpnServerGroups": MessageLookupByLibrary.simpleMessage(
+      "Управление группами",
+    ),
+    "vpnServers": MessageLookupByLibrary.simpleMessage("Выбор сервера"),
+    "vpnServices": MessageLookupByLibrary.simpleMessage("Другие сервисы"),
+    "vpnSession": MessageLookupByLibrary.simpleMessage("Текущий сеанс"),
+    "vpnSettings": MessageLookupByLibrary.simpleMessage("Настройки"),
+    "vpnSort": MessageLookupByLibrary.simpleMessage("По задержке"),
+    "vpnSpeed": MessageLookupByLibrary.simpleMessage("Скорость"),
+    "vpnStar": MessageLookupByLibrary.simpleMessage("В избранное"),
+    "vpnSwitch": MessageLookupByLibrary.simpleMessage("Сменить"),
+    "vpnSwitchHint": MessageLookupByLibrary.simpleMessage("Выберите сервер"),
     "vpnSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
       "Прикрепить HTTP-прокси к VpnService",
+    ),
+    "vpnTimeout": MessageLookupByLibrary.simpleMessage(
+      "Превышено время ожидания",
     ),
     "vpnTip": MessageLookupByLibrary.simpleMessage(
       "Изменения вступят в силу после перезапуска VPN",
     ),
+    "vpnUp": MessageLookupByLibrary.simpleMessage("Передача"),
+    "vpnViewLogs": MessageLookupByLibrary.simpleMessage("Весь журнал"),
+    "vpnWarning": MessageLookupByLibrary.simpleMessage("Внимание"),
     "webDAVConfiguration": MessageLookupByLibrary.simpleMessage(
       "Конфигурация WebDAV",
     ),
@@ -1381,7 +1481,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xboardReturnAfterPaymentAutoDetect": MessageLookupByLibrary.simpleMessage(
       "3. Вернитесь в приложение после оплаты, система автоматически определит",
     ),
-    "xboardRunningTime": m32,
+    "xboardRunningTime": m33,
     "xboardSecureEncryption": MessageLookupByLibrary.simpleMessage(
       "Безопасное шифрование",
     ),

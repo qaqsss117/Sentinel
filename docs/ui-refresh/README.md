@@ -1,5 +1,54 @@
 # 哨兵客户端 UI 更新
 
+## Pixso「加速」主界面
+
+连接首页、服务器选择、连接详情、隐私与设置这四页采用 [Pixso 设计稿](https://pixso.cn/app/design/Tm9dOYK664Y-pVXKWvwpQQ?icon_type=1&page-id=0%3A1) 的布局和绿色配色。手机使用底部导航，桌面窗口宽度达到 700 时显示侧栏，达到 780 时展开文字并使用双栏。套餐、发现、推广和客服入口在「隐私与设置」的「更多服务」中。
+
+桌面默认窗口为 1200 × 800，实际尺寸受显示器可用区域限制。已调整的窗口会恢复此前保存的尺寸和位置。高度不足 720 时缩小连接按钮和卡片间距。Windows 预览包含标题栏，调试标识位于窗口控制按钮左侧。可在「隐私与设置」的「更多服务」中切换主题。
+
+| Flutter 渲染预览 | 每页逻辑尺寸 |
+| --- | --- |
+| [手机浅色](pixso/overview-light-390.png) | 390 × 844 |
+| [手机深色](pixso/overview-dark-390.png) | 390 × 844 |
+| [桌面浅色，未连接](pixso/desktop-834x585-light-off.png) | 834 × 585 |
+| [桌面浅色，已连接](pixso/overview-light-834.png) | 834 × 585 |
+| [桌面深色，已连接](pixso/overview-dark-834.png) | 834 × 585 |
+| [桌面深色](pixso/overview-dark-1200.png) | 1200 × 800 |
+
+截图由组件测试注入模拟数据生成。应用沿用哨兵品牌与系统中文字体，桌面设置根据移动端分组排成两栏。连接指标来自运行时，安全选项对应现有的切换时断开旧连接、覆写 DNS 和启动时自动连接。
+
+## 启动、协议与登录注册
+
+加载页、首次协议确认、登录、注册和重置密码共用 `EntryPage`，侧栏宽度、品牌位置、标题栏和配色与主界面一致，并跟随已保存的主题。内容在标题下方的空间内居中，放不下时改为滚动。
+
+窗口在隐藏状态下完成尺寸、位置和标题栏设置，首帧绘制后才显示。首次启动即为 1200 × 800 居中，之后恢复上次的尺寸和位置。默认尺寸同时写在 `windows/runner/main.cpp` 和 `lib/common/window.dart`，修改时需保持一致。
+
+| 预览 | 浅色 | 深色 |
+| --- | --- | --- |
+| 桌面 834 × 585 | [加载、协议、登录、注册](pixso/entry-light-834.png) | [加载、协议、登录、注册](pixso/entry-dark-834.png) |
+
+## 隐私与设置的子页面
+
+套餐、购买与支付、推荐站点、邀请、在线客服和设置弹窗共用主界面的配色与字体。设置页和桌面侧栏的账号卡片仅展示账号、套餐和到期信息。订阅链接页面及其复制入口已移除。打开「访问官网」会将 [官网地址](https://xn--zqs52kiwdf55am3ngt2a.xn--55qx5d) 直接交给系统浏览器。详见[官网与推荐站点](../discovery.md)。
+
+| 预览 | 浅色 | 深色 |
+| --- | --- | --- |
+| 桌面 834 × 585 | [设置和子页](pixso/svc-review-light.png) | [设置和子页](pixso/svc-review-dark.png) |
+| 手机 390 × 844 | [设置和子页](pixso/svc-mobile-light.png) | [设置和子页](pixso/svc-mobile-dark.png) |
+| 客服与退款提示 | [手机](pixso/support-page-light-390.png) | [桌面](pixso/support-page-dark-834.png) |
+
+客服页在工单区上方固定显示「所有退款24小时内处理，如果无法原路退回，会使用支付宝口令红包」。后台公告、空工单和工单加载失败都不会改变提示内容。空间不足或字号较大时可点击「退款提示」查看全文。
+
+在安装了微软雅黑的 Windows 机器上，从工程根目录执行以下命令可重新生成单页截图，输出到 `build/layout-previews/`。带有返回按钮的购买和客服截图由设置页交互测试生成。
+
+```powershell
+flutter test --no-pub --dart-define=CAPTURE_UI=true test/ui/sentinel_screens_test.dart --name 'desktop |pixso-|settings dialogs|refund |(plans|invite|discover|gateway)-(light|dark)-(834|390)'
+```
+
+## 历史版本与其他页面
+
+以下图库及验证记录对应此前的紫色主题版本。主页面、子页面和导航以本页上方的预览为准。
+
 Windows 与 Android 共享 iOS 品牌深紫渐变、连接圆环及星球素材，提供完整浅色主题。新安装默认深色；已保存的浅色、系统模式、自定义强调色、文字缩放和纯黑偏好继续保留。旧默认粉灰强调色迁移为品牌紫。
 
 - [主要页面预览](overview.png)
