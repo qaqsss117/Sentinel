@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:fl_clash/xboard/features/notice/notice.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/style.dart';
 import '../styles/markdown_styles.dart';
 import '../styles/html_styles.dart';
 
@@ -106,7 +107,9 @@ class _NoticeBannerState extends ConsumerState<NoticeBanner>
 
     return Container(
       height: 48,
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: EdgeInsets.only(
+        bottom: context.wide ? (context.compactDesktop ? 12 : 18) : 14,
+      ),
       decoration: BoxDecoration(
         color: isDark
             ? Theme.of(context).colorScheme.surfaceContainerHighest

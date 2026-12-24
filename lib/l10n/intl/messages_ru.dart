@@ -913,7 +913,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "vpnAll": MessageLookupByLibrary.simpleMessage("Все серверы"),
     "vpnAuto": MessageLookupByLibrary.simpleMessage("Автоподключение"),
     "vpnChart": MessageLookupByLibrary.simpleMessage("Трафик"),
-    "vpnClear": MessageLookupByLibrary.simpleMessage("Очистить"),
     "vpnClose": MessageLookupByLibrary.simpleMessage(
       "Закрывать старые соединения",
     ),
@@ -933,9 +932,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "vpnDown": MessageLookupByLibrary.simpleMessage("Приём"),
     "vpnDuration": MessageLookupByLibrary.simpleMessage("Длительность"),
-    "vpnEmptyRecent": MessageLookupByLibrary.simpleMessage(
-      "Здесь появятся использованные серверы",
-    ),
     "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
       "Автоматически направляет весь системный трафик через VpnService",
     ),
@@ -977,7 +973,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "vpnProtocol": MessageLookupByLibrary.simpleMessage("Протокол"),
     "vpnQuick": MessageLookupByLibrary.simpleMessage("Быстрый доступ"),
-    "vpnRecent": MessageLookupByLibrary.simpleMessage("Недавние серверы"),
     "vpnRecommend": MessageLookupByLibrary.simpleMessage("Рекомендуемые"),
     "vpnRecommendHint": MessageLookupByLibrary.simpleMessage(
       "По результатам замеров",

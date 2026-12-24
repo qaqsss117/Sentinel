@@ -678,7 +678,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "vpnAll": MessageLookupByLibrary.simpleMessage("全サーバー"),
     "vpnAuto": MessageLookupByLibrary.simpleMessage("起動時に自動接続"),
     "vpnChart": MessageLookupByLibrary.simpleMessage("トラフィック"),
-    "vpnClear": MessageLookupByLibrary.simpleMessage("履歴を消去"),
     "vpnClose": MessageLookupByLibrary.simpleMessage("切替時に以前の接続を閉じる"),
     "vpnCloseHint": MessageLookupByLibrary.simpleMessage("サーバー切替時に再接続"),
     "vpnConnection": MessageLookupByLibrary.simpleMessage("接続設定"),
@@ -690,9 +689,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "vpnDetailsHint": MessageLookupByLibrary.simpleMessage("現在の接続と通信量"),
     "vpnDown": MessageLookupByLibrary.simpleMessage("受信"),
     "vpnDuration": MessageLookupByLibrary.simpleMessage("接続時間"),
-    "vpnEmptyRecent": MessageLookupByLibrary.simpleMessage(
-      "使用したサーバーがここに表示されます",
-    ),
     "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
       "VpnService経由で全システムトラフィックをルーティング",
     ),
@@ -724,7 +720,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "vpnPrivacyHint": MessageLookupByLibrary.simpleMessage("ネットワークとアカウント"),
     "vpnProtocol": MessageLookupByLibrary.simpleMessage("プロトコル"),
     "vpnQuick": MessageLookupByLibrary.simpleMessage("クイック接続"),
-    "vpnRecent": MessageLookupByLibrary.simpleMessage("最近使用したサーバー"),
     "vpnRecommend": MessageLookupByLibrary.simpleMessage("おすすめ"),
     "vpnRecommendHint": MessageLookupByLibrary.simpleMessage("実測遅延に基づく"),
     "vpnRetry": MessageLookupByLibrary.simpleMessage("再試行"),

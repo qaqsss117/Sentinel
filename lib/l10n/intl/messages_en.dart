@@ -1145,7 +1145,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "vpnAll": MessageLookupByLibrary.simpleMessage("All servers"),
     "vpnAuto": MessageLookupByLibrary.simpleMessage("Connect on launch"),
     "vpnChart": MessageLookupByLibrary.simpleMessage("Traffic"),
-    "vpnClear": MessageLookupByLibrary.simpleMessage("Clear history"),
     "vpnClose": MessageLookupByLibrary.simpleMessage(
       "Close previous connections",
     ),
@@ -1165,9 +1164,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "vpnDown": MessageLookupByLibrary.simpleMessage("Download"),
     "vpnDuration": MessageLookupByLibrary.simpleMessage("Duration"),
-    "vpnEmptyRecent": MessageLookupByLibrary.simpleMessage(
-      "Servers you use will appear here",
-    ),
     "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
       "Auto routes all system traffic through VpnService",
     ),
@@ -1205,7 +1201,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "vpnProtocol": MessageLookupByLibrary.simpleMessage("Protocol"),
     "vpnQuick": MessageLookupByLibrary.simpleMessage("Quick access"),
-    "vpnRecent": MessageLookupByLibrary.simpleMessage("Recent servers"),
     "vpnRecommend": MessageLookupByLibrary.simpleMessage("Recommended"),
     "vpnRecommendHint": MessageLookupByLibrary.simpleMessage(
       "Based on measured latency",

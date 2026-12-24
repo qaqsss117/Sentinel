@@ -75,6 +75,7 @@ const _subscription = DomainSubscription(
   email: 'preview@example.invalid',
   uuid: 'preview',
   planId: 1,
+  planName: '星际畅游',
   transferLimit: 214748364800,
   uploadedBytes: 1073741824,
   downloadedBytes: 12884901888,
@@ -760,10 +761,12 @@ void main() {
           tester.getRect(find.byType(DurationPanel)).bottom,
           closeTo(hero.bottom, 2),
         );
+        expect(find.byType(NoticeBanner), findsOneWidget);
         expect(
-          tester.getTopLeft(find.text(AppLocalizations.current.vpnRecent)).dy,
-          lessThan(tester.view.physicalSize.height),
+          tester.getTopLeft(find.byType(NoticeBanner)).dy,
+          lessThan(hero.top),
         );
+        expect(find.text('最近使用'), findsNothing);
         await _disposeScreen(tester);
       },
     );
@@ -794,14 +797,21 @@ void main() {
         expect(tester.takeException(), isNull);
         await _captureScreen(tester, name);
         if (route == '/' && !small) {
-          expect(find.text('大阪 OS-03'), findsNWidgets(2));
-          await tester.tap(find.text(AppLocalizations.current.vpnClear));
-          await tester.pump();
+          expect(find.text('大阪 OS-03'), findsOneWidget);
           expect(
-            find.text(AppLocalizations.current.vpnEmptyRecent),
+            find.descendant(
+              of: find.byType(SubscriptionUsageCard),
+              matching: find.text('星际畅游'),
+            ),
             findsOneWidget,
           );
-          expect(find.text('大阪 OS-03'), findsOneWidget);
+          expect(find.text('最近使用'), findsNothing);
+          expect(find.text('清空记录'), findsNothing);
+          expect(find.byType(NoticeBanner), findsOneWidget);
+          expect(
+            tester.getTopLeft(find.byType(NoticeBanner)).dy,
+            lessThan(tester.getTopLeft(find.byType(XBoardConnectButton)).dy),
+          );
         }
         if (route == '/servers' && !small) {
           await tester.enterText(find.byType(TextField), 'OS-03');

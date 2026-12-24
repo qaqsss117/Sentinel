@@ -7210,31 +7210,6 @@ class AppLocalizations {
     return Intl.message('View all', name: 'vpnSeeAll', desc: '', args: []);
   }
 
-  /// `Recent servers`
-  String get vpnRecent {
-    return Intl.message(
-      'Recent servers',
-      name: 'vpnRecent',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Clear history`
-  String get vpnClear {
-    return Intl.message('Clear history', name: 'vpnClear', desc: '', args: []);
-  }
-
-  /// `Servers you use will appear here`
-  String get vpnEmptyRecent {
-    return Intl.message(
-      'Servers you use will appear here',
-      name: 'vpnEmptyRecent',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Announcements`
   String get vpnNotices {
     return Intl.message(

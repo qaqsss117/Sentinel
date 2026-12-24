@@ -118,6 +118,7 @@ class SubscriptionUsageCard extends ConsumerWidget {
         statusText = statusResult.getMessage(context);
         statusDetail = statusResult.getDetailMessage(context) ?? '';
     }
+    final planName = _buildPlanName(theme);
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainer,
@@ -133,7 +134,12 @@ class SubscriptionUsageCard extends ConsumerWidget {
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (planName != null) ...[
+            planName,
+            const SizedBox(height: 10),
+          ],
           Row(
             children: [
               Container(
@@ -318,6 +324,7 @@ class SubscriptionUsageCard extends ConsumerWidget {
     final usedTraffic = _getUsedTraffic();
     final totalTraffic = _getTotalTraffic();
     final remainingDays = _calculateRemainingDays();
+    final planName = _buildPlanName(theme, large: true);
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainer,
@@ -335,17 +342,28 @@ class SubscriptionUsageCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            runSpacing: 8,
+          if (planName != null) ...[
+            planName,
+            const SizedBox(height: 4),
+          ],
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text(
-                '${(progress * 100).toInt()}% ${AppLocalizations.of(context).xboardUsed}',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.onSurface,
+              Expanded(
+                child: Text(
+                  '${(progress * 100).toInt()}% ${AppLocalizations.of(context).xboardUsed}',
+                  style: planName != null
+                      ? theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: 0.75,
+                          ),
+                        )
+                      : theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               Consumer(
@@ -435,6 +453,35 @@ class SubscriptionUsageCard extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget? _buildPlanName(ThemeData theme, {bool large = false}) {
+    final planName = subscriptionInfo?.planName?.trim();
+    if (planName == null || planName.isEmpty) return null;
+    return Row(
+      children: [
+        Icon(
+          Icons.workspace_premium_outlined,
+          size: large ? 17 : 16,
+          color: theme.colorScheme.primary,
+        ),
+        const SizedBox(width: 7),
+        Expanded(
+          child: Text(
+            planName,
+            style: (large
+                    ? theme.textTheme.titleLarge
+                    : theme.textTheme.titleMedium)
+                ?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.primary,
+                ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
     );
   }
 

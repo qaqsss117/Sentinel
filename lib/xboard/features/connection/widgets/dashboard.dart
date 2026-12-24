@@ -34,6 +34,7 @@ class Dashboard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const NoticeBanner(),
           if (desktop)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,10 +59,7 @@ class Dashboard extends ConsumerWidget {
           ],
           gap,
           const QuickPanel(),
-          gap,
-          const RecentPanel(),
           SizedBox(height: desktop ? 34 : 14),
-          const NoticeBanner(),
           PanelTitle(
             t.vpnAccount,
             trailing: Row(

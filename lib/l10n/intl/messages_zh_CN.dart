@@ -786,7 +786,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "vpnAll": MessageLookupByLibrary.simpleMessage("全部节点"),
     "vpnAuto": MessageLookupByLibrary.simpleMessage("启动时自动连接"),
     "vpnChart": MessageLookupByLibrary.simpleMessage("流量统计"),
-    "vpnClear": MessageLookupByLibrary.simpleMessage("清空记录"),
     "vpnClose": MessageLookupByLibrary.simpleMessage("切换时断开旧连接"),
     "vpnCloseHint": MessageLookupByLibrary.simpleMessage("切换节点后重新建立网络连接"),
     "vpnConnection": MessageLookupByLibrary.simpleMessage("连接设置"),
@@ -798,7 +797,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "vpnDetailsHint": MessageLookupByLibrary.simpleMessage("查看当前会话的协议、节点与实时流量"),
     "vpnDown": MessageLookupByLibrary.simpleMessage("下行"),
     "vpnDuration": MessageLookupByLibrary.simpleMessage("会话时长"),
-    "vpnEmptyRecent": MessageLookupByLibrary.simpleMessage("连接或切换节点后会显示在这里"),
     "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
       "通过VpnService自动路由系统所有流量",
     ),
@@ -830,7 +828,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "vpnPrivacyHint": MessageLookupByLibrary.simpleMessage("安全开关与账号偏好"),
     "vpnProtocol": MessageLookupByLibrary.simpleMessage("节点协议"),
     "vpnQuick": MessageLookupByLibrary.simpleMessage("快捷节点"),
-    "vpnRecent": MessageLookupByLibrary.simpleMessage("最近使用"),
     "vpnRecommend": MessageLookupByLibrary.simpleMessage("推荐节点"),
     "vpnRecommendHint": MessageLookupByLibrary.simpleMessage("根据实测延迟推荐"),
     "vpnRetry": MessageLookupByLibrary.simpleMessage("重试"),
