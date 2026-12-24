@@ -14,7 +14,7 @@ class UserMenuWidget extends ConsumerWidget {
     return PopupMenuButton<String>(
       tooltip: appLocalizations.userCenter,
       onSelected: (value) {
-        if (value == 'plans' || value == 'invite') {
+        if (value == 'invite') {
           context.go('/$value');
         } else if (value == 'theme') {
           _showThemeDialog(context);
@@ -23,20 +23,16 @@ class UserMenuWidget extends ConsumerWidget {
         }
       },
       itemBuilder: (BuildContext context) => [
-        for (final (value, icon, label) in [
-          ('plans', Icons.shopping_bag_outlined, appLocalizations.xboardPlans),
-          ('invite', Icons.people_outline, appLocalizations.invite),
-        ])
-          PopupMenuItem<String>(
-            value: value,
-            child: Row(
-              children: [
-                Icon(icon),
-                const SizedBox(width: 8),
-                Expanded(child: Text(label)),
-              ],
-            ),
+        PopupMenuItem<String>(
+          value: 'invite',
+          child: Row(
+            children: [
+              const Icon(Icons.people_outline),
+              const SizedBox(width: 8),
+              Expanded(child: Text(appLocalizations.invite)),
+            ],
           ),
+        ),
         PopupMenuItem<String>(
           value: 'theme',
           child: Row(

@@ -325,7 +325,6 @@ Future<void> _pumpScreen(
           for (final branch in const [
             ('/servers', ServersPage()),
             ('/details', DetailsPage()),
-            ('/settings', PrivacyPage()),
           ])
             StatefulShellBranch(
               routes: [GoRoute(path: branch.$1, builder: (_, _) => branch.$2)],
@@ -333,6 +332,11 @@ Future<void> _pumpScreen(
           StatefulShellBranch(
             routes: [
               GoRoute(path: '/plans', builder: (_, _) => const PlansView()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/settings', builder: (_, _) => const PrivacyPage()),
             ],
           ),
           StatefulShellBranch(
@@ -771,6 +775,32 @@ void main() {
       },
     );
   }
+  testWidgets('desktop rail opens plan purchase directly', (tester) async {
+    await _pumpScreen(
+      tester,
+      '/',
+      const Size(1440, 900),
+      Brightness.light,
+      windowFrame: true,
+    );
+    final t = AppLocalizations.current;
+    expect(find.text(t.xboardPurchaseSubscription), findsOneWidget);
+    await tester.tap(find.text(t.vpnPrivacy));
+    await tester.pumpAndSettle();
+    expect(find.byType(PrivacyPage), findsOneWidget);
+    expect(find.text(t.xboardPlans), findsNothing);
+    await tester.tap(find.text(t.xboardPurchaseSubscription));
+    await tester.pumpAndSettle();
+    expect(find.byType(PlansView), findsOneWidget);
+    expect(
+      tester
+          .widget<DesktopNavigationRail>(find.byType(DesktopNavigationRail))
+          .selectedIndex,
+      3,
+    );
+    await _disposeScreen(tester);
+    expect(tester.takeException(), isNull);
+  });
   for (final (size, brightness) in [
     (const Size(390, 844), Brightness.light),
     (const Size(390, 844), Brightness.dark),
@@ -877,9 +907,9 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.byType(PrivacyPage), findsOneWidget);
         }
-        await tester.ensureVisible(find.text(t.xboardPlans));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(t.xboardPlans));
+        expect(find.text(t.xboardPlans), findsNothing);
+        expect(find.text(t.xboardPurchaseSubscription), findsOneWidget);
+        await tester.tap(find.text(t.xboardPurchaseSubscription));
         await tester.pumpAndSettle();
         final buy = find.text(t.xboardBuyNow).first;
         await tester.ensureVisible(buy);

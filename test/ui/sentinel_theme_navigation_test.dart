@@ -177,7 +177,7 @@ void main() {
 
   for (final platform in [TargetPlatform.android, TargetPlatform.windows]) {
     testWidgets(
-      '$platform keeps four branches, drafts, detail return and back',
+      '$platform keeps five branches, drafts, detail return and back',
       (tester) async {
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = platform == TargetPlatform.android
@@ -185,13 +185,13 @@ void main() {
             : const Size(1440, 900);
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
-        final paths = ['/', '/servers', '/details', '/settings'];
+        final paths = ['/', '/servers', '/details', '/plans', '/settings'];
         final router = GoRouter(
           routes: [
             StatefulShellRoute.indexedStack(
               builder: (_, _, shell) => AdaptiveShellLayout(child: shell),
               branches: [
-                for (var i = 0; i < 4; i++)
+                for (var i = 0; i < paths.length; i++)
                   StatefulShellBranch(
                     routes: [
                       GoRoute(
@@ -236,10 +236,16 @@ void main() {
         );
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField), 'preserve my draft');
-        for (var i = 1; i < 4; i++) {
+        for (var i = 1; i < paths.length; i++) {
           final labels = platform == TargetPlatform.android
-              ? ['Home', 'Servers', 'Details', 'Settings']
-              : ['Home', 'Server selection', 'Details', 'Privacy & settings'];
+              ? ['Home', 'Servers', 'Details', 'Purchase subscription', 'Settings']
+              : [
+                  'Home',
+                  'Server selection',
+                  'Details',
+                  'Purchase subscription',
+                  'Privacy & settings',
+                ];
           await tester.tap(find.text(labels[i]));
           await tester.pumpAndSettle();
           expect(find.text('Branch $i'), findsOneWidget);
@@ -249,7 +255,7 @@ void main() {
         expect(find.byType(MobileNavigationBar), findsNothing);
         await tester.pageBack();
         await tester.pumpAndSettle();
-        expect(find.text('Branch 3'), findsOneWidget);
+        expect(find.text('Branch 4'), findsOneWidget);
         if (platform == TargetPlatform.android) {
           await tester.binding.handlePopRoute();
         } else {

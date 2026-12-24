@@ -18,10 +18,11 @@ class MobileNavigationBar extends StatelessWidget {
       (t.vpnHome, Glyph.tabHome),
       (t.vpnNodes, Glyph.tabGlobe),
       (t.vpnDetails, Glyph.tabDetails),
+      (t.xboardPurchaseSubscription, Glyph.star),
       (t.vpnSettings, Glyph.tabSettings),
     ];
-    // Additional service routes belong to Privacy & Settings.
-    final activeIndex = selectedIndex.clamp(0, items.length - 1);
+    // Invite and other service routes belong to Privacy & Settings.
+    final activeIndex = selectedIndex < items.length ? selectedIndex : -1;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: p.sidebar,

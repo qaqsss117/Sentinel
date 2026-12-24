@@ -135,7 +135,6 @@ class PrivacyPage extends ConsumerWidget {
           builder: (_) => const ThemeDialog(),
         ),
       ),
-      setting(t.xboardPlans, () => context.go('/plans')),
       setting(t.invite, () => context.go('/invite')),
       setting(t.onlineSupport, () => context.push('/support')),
     ]);

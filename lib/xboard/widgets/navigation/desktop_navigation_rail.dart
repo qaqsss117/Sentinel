@@ -26,10 +26,11 @@ class DesktopNavigationRail extends StatelessWidget {
       (t.vpnHome, Glyph.power),
       (t.vpnServers, Glyph.globe),
       (t.vpnDetails, Glyph.activity),
+      (t.xboardPurchaseSubscription, Glyph.star),
       (t.vpnPrivacy, Glyph.settings),
     ];
-    // Additional service routes belong to Privacy & Settings.
-    final activeIndex = selectedIndex.clamp(0, items.length - 1);
+    // Invite and other service routes belong to Privacy & Settings.
+    final activeIndex = selectedIndex < items.length ? selectedIndex : -1;
     return Container(
       width: extended ? context.railWidth : 81,
       decoration: BoxDecoration(

@@ -48,7 +48,6 @@ final List<RouteBase> routes = [
       for (final branch in const [
         ('/servers', 'servers', ServersPage()),
         ('/details', 'details', DetailsPage()),
-        ('/settings', 'settings', PrivacyPage()),
       ])
         StatefulShellBranch(
           routes: [
@@ -60,7 +59,7 @@ final List<RouteBase> routes = [
           ],
         ),
 
-      // 套餐列表分支
+      // 套餐购买分支
       StatefulShellBranch(
         routes: [
           GoRoute(
@@ -68,6 +67,17 @@ final List<RouteBase> routes = [
             name: 'plans',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: PlansView()),
+          ),
+        ],
+      ),
+
+      StatefulShellBranch(
+        routes: [
+          GoRoute(
+            path: '/settings',
+            name: 'settings',
+            pageBuilder: (_, _) =>
+                const NoTransitionPage(child: PrivacyPage()),
           ),
         ],
       ),
