@@ -2,7 +2,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/xboard/domain/domain.dart';
 import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
 import 'package:fl_clash/xboard/features/subscription/providers/xboard_subscription_provider.dart';
-import 'package:fl_clash/theme/sentinel_widgets.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/style.dart';
 import '../widgets/plan_description_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -133,7 +133,8 @@ class _PlansViewState extends ConsumerState<PlansView> {
                       child: Center(child: CircularProgressIndicator()),
                     )
                   else if (state.errorMessage != null)
-                    SentinelPanel(
+                    Panel(
+                      padding: const EdgeInsets.all(24),
                       child: Column(
                         children: [
                           Icon(
@@ -160,7 +161,8 @@ class _PlansViewState extends ConsumerState<PlansView> {
                       ),
                     )
                   else if (plans.isEmpty)
-                    SentinelPanel(
+                    Panel(
+                      padding: const EdgeInsets.all(24),
                       child: Column(
                         children: [
                           const Icon(Icons.inventory_2_outlined, size: 48),
@@ -232,7 +234,8 @@ class SentinelPlanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
-    return SentinelPanel(
+    return Panel(
+      padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

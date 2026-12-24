@@ -8,8 +8,8 @@ import 'package:fl_clash/xboard/widgets/navigation/desktop_navigation_rail.dart'
 import 'package:fl_clash/xboard/widgets/navigation/mobile_navigation_bar.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/theme/sentinel_theme.dart';
-import 'package:fl_clash/theme/sentinel_widgets.dart';
+import 'package:fl_clash/common/constant.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/service_page_theme.dart';
 import 'package:fl_clash/xboard/router/shell_layout.dart';
 import 'package:fl_clash/xboard/router/auth_redirect.dart';
 import 'package:flutter/material.dart';
@@ -165,14 +165,13 @@ void main() {
       'primaryColor': 0xFFD8C0C3,
       'themeMode': 'light',
     });
-    expect(legacy.primaryColor, SentinelTheme.primary.toARGB32());
+    expect(legacy.primaryColor, defaultPrimaryColor);
     expect(legacy.themeMode, ThemeMode.light);
     expect(ThemeProps.safeFromJson({}).themeMode, ThemeMode.system);
-    final black = SentinelTheme.build(
+    final black = ServicePageTheme.data(
       brightness: Brightness.dark,
       pureBlack: true,
     );
-    expect(black.extension<SentinelColors>()!.backgroundTop, Colors.black);
     expect(black.colorScheme.surface, Colors.black);
   });
 
@@ -221,7 +220,7 @@ void main() {
             ],
             child: MaterialApp.router(
               routerConfig: router,
-              theme: SentinelTheme.build(
+              theme: ServicePageTheme.data(
                 brightness: Brightness.dark,
               ).copyWith(platform: platform),
               locale: const Locale('en'),
@@ -232,7 +231,6 @@ void main() {
                 GlobalWidgetsLocalizations.delegate,
                 GlobalCupertinoLocalizations.delegate,
               ],
-              builder: (_, child) => SentinelBackground(child: child!),
             ),
           ),
         );

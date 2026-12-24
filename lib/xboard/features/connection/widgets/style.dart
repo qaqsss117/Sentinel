@@ -311,6 +311,64 @@ class BrandMark extends StatelessWidget {
   );
 }
 
+/// Constrains a service page to the dashboard content width using the pane
+/// width rather than the display size.
+class SentinelPage extends StatelessWidget {
+  const SentinelPage({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(24),
+  });
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topCenter,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 1200),
+      child: Padding(padding: padding, child: child),
+    ),
+  );
+}
+
+class SentinelPageHeading extends StatelessWidget {
+  const SentinelPageHeading({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+  });
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: p.type(20, bold: true)),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 6),
+                  Text(subtitle!, style: p.type(13, color: p.secondary)),
+                ],
+              ],
+            ),
+          ),
+          if (trailing != null) trailing!,
+        ],
+      ),
+    );
+  }
+}
+
 class ActionChipButton extends StatelessWidget {
   const ActionChipButton(
     this.text,

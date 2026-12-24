@@ -1,7 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
-import 'package:fl_clash/xboard/features/discovery/discovery_shortcuts.dart';
 import 'package:fl_clash/xboard/features/invite/dialogs/logout_dialog.dart';
 import 'package:fl_clash/xboard/features/invite/dialogs/theme_dialog.dart';
 import 'package:fl_clash/xboard/features/shared/widgets/xboard_outbound_mode.dart';
@@ -137,10 +136,8 @@ class PrivacyPage extends ConsumerWidget {
         ),
       ),
       setting(t.xboardPlans, () => context.go('/plans')),
-      setting(t.discoveryTitle, () => context.go('/discover')),
       setting(t.invite, () => context.go('/invite')),
       setting(t.onlineSupport, () => context.push('/support')),
-      const DiscoveryShortcuts(),
     ]);
     final logout = DecoratedBox(
       decoration: p.box(16, fill: Color(p.dark ? 0xff2e1519 : 0xfffff0f1)),

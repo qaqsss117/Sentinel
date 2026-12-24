@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:fl_clash/theme/sentinel_theme.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/style.dart';
 import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
 import 'package:fl_clash/xboard/features/subscription/providers/xboard_subscription_provider.dart';
 import 'package:flutter/material.dart';
@@ -106,7 +106,7 @@ class SubscriptionUsageCard extends ConsumerWidget {
         break;
       case SubscriptionStatusType.exhausted:
         statusIcon = Icons.data_usage;
-        statusColor = SentinelColors.of(context).warning;
+        statusColor = context.palette.warn;
         statusText = AppLocalizations.of(context).xboardTrafficExhausted;
         statusDetail =
             statusResult.getDetailMessage(context) ??
@@ -397,7 +397,7 @@ class SubscriptionUsageCard extends ConsumerWidget {
               value: progress,
               backgroundColor: Colors.transparent,
               valueColor: AlwaysStoppedAnimation<Color>(
-                _getProgressColor(progress, theme),
+                _getProgressColor(progress, theme, context),
               ),
               minHeight: 6,
               borderRadius: BorderRadius.circular(3),
@@ -544,13 +544,11 @@ class SubscriptionUsageCard extends ConsumerWidget {
     return userInfo?.transferLimit.toDouble() ?? 0;
   }
 
-  Color _getProgressColor(double progress, ThemeData theme) {
+  Color _getProgressColor(double progress, ThemeData theme, BuildContext context) {
     if (progress >= 0.9) {
       return theme.colorScheme.error;
     } else if (progress >= 0.7) {
-      return (theme.extension<SentinelColors>() ??
-              SentinelColors.forBrightness(theme.brightness))
-          .warning;
+      return context.palette.warn;
     } else {
       return theme.colorScheme.primary;
     }

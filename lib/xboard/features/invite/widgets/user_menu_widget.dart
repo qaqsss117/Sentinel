@@ -16,8 +16,6 @@ class UserMenuWidget extends ConsumerWidget {
       onSelected: (value) {
         if (value == 'plans' || value == 'invite') {
           context.go('/$value');
-        } else if (value == 'discover') {
-          context.go('/discover');
         } else if (value == 'theme') {
           _showThemeDialog(context);
         } else if (value == 'logout') {
@@ -39,16 +37,6 @@ class UserMenuWidget extends ConsumerWidget {
               ],
             ),
           ),
-        PopupMenuItem<String>(
-          value: 'discover',
-          child: Row(
-            children: [
-              const Icon(Icons.explore_outlined),
-              const SizedBox(width: 8),
-              Expanded(child: Text(appLocalizations.discoveryTitle)),
-            ],
-          ),
-        ),
         PopupMenuItem<String>(
           value: 'theme',
           child: Row(

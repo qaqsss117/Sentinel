@@ -1,4 +1,3 @@
-import 'theme/sentinel_theme.dart';
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -21,6 +20,7 @@ import 'xboard/xboard.dart';
 import 'package:flutter_xboard_sdk/flutter_xboard_sdk.dart';
 import 'package:fl_clash/xboard/router/app_router.dart' as xboard_router;
 import 'package:fl_clash/xboard/router/auth_redirect.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/service_page_theme.dart';
 import 'package:fl_clash/xboard/features/connection/widgets/style.dart';
 import 'package:fl_clash/xboard/features/initialization/initialization.dart';
 
@@ -288,7 +288,7 @@ class ApplicationState extends ConsumerState<Application> {
               locale: utils.getLocaleForString(locale),
               supportedLocales: AppLocalizations.delegate.supportedLocales,
               themeMode: themeProps.themeMode,
-              theme: SentinelTheme.build(
+              theme: ServicePageTheme.data(
                 brightness: Brightness.light,
                 pageTransitionsTheme: _pageTransitionsTheme,
                 colorScheme: _getAppColorScheme(
@@ -296,7 +296,7 @@ class ApplicationState extends ConsumerState<Application> {
                   primaryColor: themeProps.primaryColor,
                 ),
               ),
-              darkTheme: SentinelTheme.build(
+              darkTheme: ServicePageTheme.data(
                 brightness: Brightness.dark,
                 pureBlack: themeProps.pureBlack,
                 pageTransitionsTheme: _pageTransitionsTheme,

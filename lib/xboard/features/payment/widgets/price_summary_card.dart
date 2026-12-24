@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fl_clash/l10n/l10n.dart';
-import 'package:fl_clash/theme/sentinel_widgets.dart';
-import 'package:fl_clash/theme/sentinel_theme.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/style.dart';
 import '../utils/price_calculator.dart';
 
 class PriceSummaryCard extends StatelessWidget {
@@ -47,14 +46,15 @@ class PriceSummaryCard extends StatelessWidget {
               color: total
                   ? Theme.of(context).colorScheme.primary
                   : discount
-                  ? SentinelColors.of(context).success
+                  ? context.palette.accent
                   : null,
             ),
           ),
         ],
       ),
     );
-    return SentinelPanel(
+    return Panel(
+      padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -1,5 +1,6 @@
 import 'dart:async';
-import 'package:fl_clash/theme/sentinel_theme.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/service_page_theme.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_xboard_sdk/flutter_xboard_sdk.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -228,19 +229,17 @@ class _PaymentWaitingOverlayState extends ConsumerState<PaymentWaitingOverlay>
   }
 
   Color _getStepColor(PaymentStep step) {
+    final p = context.palette;
     switch (step) {
       case PaymentStep.cancelingOrders:
-        return Theme.of(context).colorScheme.onSurfaceVariant;
+        return p.muted;
       case PaymentStep.createOrder:
-        return SentinelColors.of(context).warning;
+        return p.warn;
       case PaymentStep.loadingPayment:
-        return Theme.of(context).colorScheme.primary;
       case PaymentStep.verifyPayment:
-        return SentinelColors.of(context).success;
       case PaymentStep.waitingPayment:
-        return Theme.of(context).colorScheme.primary;
       case PaymentStep.paymentSuccess:
-        return SentinelColors.of(context).success;
+        return p.accent;
     }
   }
 
@@ -264,112 +263,113 @@ class _PaymentWaitingOverlayState extends ConsumerState<PaymentWaitingOverlay>
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.black.withOpacity(0.5),
+      color: Colors.black.withValues(alpha: .54),
       child: FadeTransition(
         opacity: _fadeAnimation,
         child: Center(
-          child: AlertDialog(
-            scrollable: true,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            contentPadding: const EdgeInsets.all(24),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AnimatedBuilder(
-                  animation: _pulseAnimation,
-                  builder: (context, child) {
-                    return Transform.scale(
-                      scale: MediaQuery.disableAnimationsOf(context)
-                          ? 1
-                          : _pulseAnimation.value,
-                      child: Container(
-                        width: 80,
-                        height: 80,
-                        decoration: BoxDecoration(
-                          color: _getStepColor(_currentStep).withOpacity(0.1),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: _getStepColor(_currentStep),
-                            width: 2,
+          child: ServicePageTheme(
+            child: Builder(
+              builder: (context) {
+                final p = context.palette;
+                final stepColor = _getStepColor(_currentStep);
+                return AlertDialog(
+                  scrollable: true,
+                  contentPadding: const EdgeInsets.all(24),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AnimatedBuilder(
+                        animation: _pulseAnimation,
+                        builder: (context, child) {
+                          return Transform.scale(
+                            scale: MediaQuery.disableAnimationsOf(context)
+                                ? 1
+                                : _pulseAnimation.value,
+                            child: Container(
+                              width: 80,
+                              height: 80,
+                              decoration: BoxDecoration(
+                                color: stepColor.withValues(alpha: .12),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: stepColor.withValues(alpha: .35),
+                                  width: 2,
+                                ),
+                              ),
+                              child: Icon(
+                                _getStepIcon(_currentStep),
+                                size: 40,
+                                color: stepColor,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 24),
+                      Text(
+                        _getStepTitle(_currentStep),
+                        style: p.type(18, bold: true),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        _getStepDescription(_currentStep),
+                        style: p.type(
+                          13,
+                          color: p.secondary,
+                        ).copyWith(height: 1.5),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 24),
+                      if (_currentStep == PaymentStep.paymentSuccess)
+                        Icon(
+                          Icons.check_circle,
+                          size: 48,
+                          color: p.accent,
+                        )
+                      else
+                        SizedBox(
+                          width: 32,
+                          height: 32,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 3,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              stepColor,
+                            ),
                           ),
                         ),
-                        child: Icon(
-                          _getStepIcon(_currentStep),
-                          size: 40,
-                          color: _getStepColor(_currentStep),
+                    ],
+                  ),
+                  actions: () {
+                    if (_currentStep == PaymentStep.paymentSuccess &&
+                        widget.onPaymentSuccess != null) {
+                      return [
+                        FilledButton(
+                          onPressed: widget.onPaymentSuccess,
+                          child: Text(
+                            AppLocalizations.of(context).xboardConfirm,
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  _getStepTitle(_currentStep),
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  _getStepDescription(_currentStep),
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withOpacity(0.7),
-                    height: 1.5,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 24),
-                if (_currentStep == PaymentStep.paymentSuccess)
-                  Icon(
-                    Icons.check_circle,
-                    size: 48,
-                    color: SentinelColors.of(context).success,
-                  )
-                else
-                  SizedBox(
-                    width: 32,
-                    height: 32,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 3,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        _getStepColor(_currentStep),
-                      ),
-                    ),
-                  ),
-              ],
+                      ];
+                    } else if (_currentStep == PaymentStep.waitingPayment &&
+                        widget.onClose != null) {
+                      return [
+                        TextButton(
+                          onPressed: widget.onClose,
+                          child: Text(
+                            AppLocalizations.of(
+                              context,
+                            ).xboardHandleLater,
+                            style: p.type(13, color: p.secondary),
+                          ),
+                        ),
+                      ];
+                    }
+                    return null;
+                  }(),
+                );
+              },
             ),
-            actions: () {
-              if (_currentStep == PaymentStep.paymentSuccess &&
-                  widget.onPaymentSuccess != null) {
-                return [
-                  ElevatedButton(
-                    onPressed: widget.onPaymentSuccess,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Theme.of(context).colorScheme.primary,
-                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                    ),
-                    child: Text(AppLocalizations.of(context).xboardConfirm),
-                  ),
-                ];
-              } else if (_currentStep == PaymentStep.waitingPayment &&
-                  widget.onClose != null) {
-                return [
-                  TextButton(
-                    onPressed: widget.onClose,
-                    child: Text(AppLocalizations.of(context).xboardHandleLater),
-                  ),
-                ];
-              }
-              return null;
-            }(),
           ),
         ),
       ),

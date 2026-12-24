@@ -4,7 +4,6 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/manager/window_manager.dart' show WindowHeader;
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/theme/sentinel_theme.dart';
 import 'package:fl_clash/xboard/features/connection/widgets/service_page_theme.dart';
 import 'package:fl_clash/xboard/features/connection/widgets/style.dart';
 import 'package:flutter/material.dart';
@@ -61,8 +60,8 @@ class StartupApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
       ],
       themeMode: theme.themeMode,
-      theme: SentinelTheme.build(brightness: Brightness.light),
-      darkTheme: SentinelTheme.build(
+      theme: ServicePageTheme.data(brightness: Brightness.light),
+      darkTheme: ServicePageTheme.data(
         brightness: Brightness.dark,
         pureBlack: theme.pureBlack,
       ),

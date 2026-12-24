@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fl_clash/l10n/l10n.dart';
-import 'package:fl_clash/theme/sentinel_theme.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/style.dart';
 
 class CouponInputSection extends StatelessWidget {
   const CouponInputSection({
@@ -38,7 +38,7 @@ class CouponInputSection extends StatelessWidget {
             if (isValid == true && discountAmount != null)
               Text(
                 '-¥${discountAmount!.toStringAsFixed(2)}',
-                style: TextStyle(color: SentinelColors.of(context).success),
+                style: TextStyle(color: context.palette.accent),
               ),
           ],
         ),
@@ -54,7 +54,7 @@ class CouponInputSection extends StatelessWidget {
             suffixIcon: isValid == true
                 ? Icon(
                     Icons.check_circle,
-                    color: SentinelColors.of(context).success,
+                    color: context.palette.accent,
                   )
                 : null,
           ),

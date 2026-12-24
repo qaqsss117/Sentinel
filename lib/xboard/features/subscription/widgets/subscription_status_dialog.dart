@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../services/subscription_status_service.dart';
 import 'package:fl_clash/l10n/l10n.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/service_page_theme.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/style.dart';
 class SubscriptionStatusDialog extends StatelessWidget {
   final SubscriptionStatusResult statusResult;
   final VoidCallback? onPurchase;
@@ -29,82 +31,77 @@ class SubscriptionStatusDialog extends StatelessWidget {
   }
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
-      icon: _buildIcon(),
-      title: Text(
-        _getTitle(context),
-        style: const TextStyle(
-          fontWeight: FontWeight.bold,
-          fontSize: 20,
-        ),
-        textAlign: TextAlign.center,
-      ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              statusResult.getDetailMessage(context) ?? statusResult.getMessage(context),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8),
-              ),
+    return ServicePageTheme(
+      child: Builder(
+        builder: (context) {
+          return AlertDialog(
+            icon: _buildIcon(context),
+            title: Text(
+              _getTitle(context),
+              style: context.palette.type(18, bold: true),
               textAlign: TextAlign.center,
             ),
-            if (_shouldShowFeatureList()) ...[
-              const SizedBox(height: 16),
-              _buildFeatureList(context),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    statusResult.getDetailMessage(context) ??
+                        statusResult.getMessage(context),
+                    style: context.palette.type(
+                      13,
+                      color: context.palette.secondary,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  if (_shouldShowFeatureList()) ...[
+                    const SizedBox(height: 16),
+                    _buildFeatureList(context),
+                  ],
+                ],
+              ),
+            ),
+            actions: [
+              // 使用Column实现竖排按钮，右对齐
+              SizedBox(
+                width: double.infinity,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: _buildActions(context),
+                ),
+              ),
             ],
-          ],
-        ),
+          );
+        },
       ),
-      actions: [
-        // 使用Column实现竖排按钮，右对齐
-        SizedBox(
-          width: double.infinity,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            children: _buildActions(context),
-          ),
-        ),
-      ],
     );
   }
-  Widget _buildIcon() {
+  Widget _buildIcon(BuildContext context) {
+    final p = context.palette;
     Color iconColor;
     IconData iconData;
-    Color backgroundColor;
     switch (statusResult.type) {
       case SubscriptionStatusType.noSubscription:
-        iconColor = Colors.blue.shade600;
+        iconColor = p.accent;
         iconData = Icons.card_giftcard;
-        backgroundColor = Colors.blue.withValues(alpha: 0.1);
         break;
       case SubscriptionStatusType.expired:
-        iconColor = Colors.red.shade600;
+        iconColor = VpnPalette.red;
         iconData = Icons.schedule;
-        backgroundColor = Colors.red.withValues(alpha: 0.1);
         break;
       case SubscriptionStatusType.exhausted:
-        iconColor = Colors.orange.shade600;
+        iconColor = p.warn;
         iconData = Icons.data_usage;
-        backgroundColor = Colors.orange.withValues(alpha: 0.1);
         break;
       default:
-        iconColor = Colors.green.shade600;
+        iconColor = p.accent;
         iconData = Icons.check_circle;
-        backgroundColor = Colors.green.withValues(alpha: 0.1);
     }
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: p.box(12, fill: iconColor.withValues(alpha: .12)),
       child: Icon(
         iconData,
         color: iconColor,
@@ -128,21 +125,16 @@ class SubscriptionStatusDialog extends StatelessWidget {
     return statusResult.type == SubscriptionStatusType.noSubscription;
   }
   Widget _buildFeatureList(BuildContext context) {
+    final p = context.palette;
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: p.box(12, fill: p.subtle, line: p.border),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             AppLocalizations.of(context).xboardAfterPurchasingPlan,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: Theme.of(context).colorScheme.primary,
-            ),
+            style: p.type(13, bold: true, color: p.accent),
           ),
           const SizedBox(height: 12),
           _buildFeatureItem(
@@ -182,18 +174,16 @@ class SubscriptionStatusDialog extends StatelessWidget {
     String title,
     String description,
   ) {
+    final p = context.palette;
     return Row(
       children: [
         Container(
           padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(6),
-          ),
+          decoration: p.box(8, fill: p.tint),
           child: Icon(
             icon,
             size: 16,
-            color: Theme.of(context).colorScheme.primary,
+            color: p.accent,
           ),
         ),
         const SizedBox(width: 12),
@@ -203,15 +193,11 @@ class SubscriptionStatusDialog extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+                style: p.type(13, bold: true),
               ),
               Text(
                 description,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-                ),
+                style: p.type(12, color: p.secondary),
               ),
             ],
           ),
@@ -220,6 +206,7 @@ class SubscriptionStatusDialog extends StatelessWidget {
     );
   }
   List<Widget> _buildActions(BuildContext context) {
+    final p = context.palette;
     final actions = <Widget>[];
     if (statusResult.type == SubscriptionStatusType.expired ||
         statusResult.type == SubscriptionStatusType.exhausted) {
@@ -233,9 +220,7 @@ class SubscriptionStatusDialog extends StatelessWidget {
             },
             child: Text(
               AppLocalizations.of(context).xboardRefreshStatus,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-              ),
+              style: p.type(13, color: p.secondary),
             ),
           ),
         ),
@@ -249,9 +234,7 @@ class SubscriptionStatusDialog extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop('later'),
           child: Text(
             AppLocalizations.of(context).xboardHandleLater,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-            ),
+            style: p.type(13, color: p.secondary),
           ),
         ),
       ),
@@ -266,7 +249,7 @@ class SubscriptionStatusDialog extends StatelessWidget {
             onPurchase?.call();
           },
           style: FilledButton.styleFrom(
-            backgroundColor: _getPrimaryButtonColor(),
+            backgroundColor: _getPrimaryButtonColor(context),
             foregroundColor: Colors.white,
           ),
           child: Text(_getPrimaryButtonText(context)),
@@ -275,16 +258,14 @@ class SubscriptionStatusDialog extends StatelessWidget {
     );
     return actions;
   }
-  Color _getPrimaryButtonColor() {
+  Color _getPrimaryButtonColor(BuildContext context) {
     switch (statusResult.type) {
-      case SubscriptionStatusType.noSubscription:
-        return Colors.blue.shade600;
       case SubscriptionStatusType.expired:
-        return Colors.red.shade600;
+        return VpnPalette.red;
       case SubscriptionStatusType.exhausted:
-        return Colors.orange.shade600;
+        return context.palette.warn;
       default:
-        return Colors.green.shade600;
+        return context.palette.accent;
     }
   }
   String _getPrimaryButtonText(BuildContext context) {

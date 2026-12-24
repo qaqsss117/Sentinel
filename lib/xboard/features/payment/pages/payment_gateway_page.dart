@@ -1,9 +1,7 @@
 import 'dart:async';
 
 import 'package:fl_clash/l10n/l10n.dart';
-import 'package:fl_clash/theme/sentinel_assets.dart';
-import 'package:fl_clash/theme/sentinel_theme.dart';
-import 'package:fl_clash/theme/sentinel_widgets.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/style.dart';
 import 'package:fl_clash/xboard/utils/xboard_notification.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -135,7 +133,7 @@ class _PaymentGatewayPageState extends State<PaymentGatewayPage> {
     final statusColor = _error != null
         ? scheme.error
         : success
-        ? SentinelColors.of(context).success
+        ? context.palette.accent
         : scheme.primary;
     final statusText =
         _error ??
@@ -151,14 +149,14 @@ class _PaymentGatewayPageState extends State<PaymentGatewayPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SentinelPanel(
+              Panel(
+                padding: const EdgeInsets.all(24),
                 child: Column(
                   children: [
                     if (_opening || _checking)
-                      const SentinelAnimation(
-                        asset: SentinelAssets.loading,
-                        size: 88,
-                        fallback: Icons.hourglass_top_rounded,
+                      SizedBox.square(
+                        dimension: 56,
+                        child: CircularProgressIndicator(color: statusColor),
                       )
                     else
                       Icon(
@@ -199,7 +197,8 @@ class _PaymentGatewayPageState extends State<PaymentGatewayPage> {
                 ),
               ),
               const SizedBox(height: 20),
-              SentinelPanel(
+              Panel(
+                padding: const EdgeInsets.all(24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

@@ -21,14 +21,12 @@ import 'package:fl_clash/xboard/features/update_check/widgets/update_dialog.dart
 import 'package:fl_clash/xboard/features/update_check/models/update_check_state.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/xboard/config/utils/config_file_loader.dart';
-import 'package:fl_clash/theme/sentinel_assets.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/theme/sentinel_theme.dart';
 import 'package:fl_clash/xboard/domain/domain.dart';
 import 'package:fl_clash/xboard/features/auth/auth.dart';
 import 'package:fl_clash/xboard/features/initialization/initialization.dart';
@@ -41,9 +39,6 @@ import 'package:fl_clash/xboard/features/payment/pages/plan_purchase_page.dart';
 import 'package:fl_clash/xboard/features/payment/providers/xboard_payment_provider.dart';
 import 'package:fl_clash/xboard/features/profile/profile.dart';
 import 'package:fl_clash/xboard/features/subscription/pages/xboard_home_page.dart';
-import 'package:fl_clash/xboard/features/discovery/discovery_page.dart';
-import 'package:fl_clash/xboard/features/discovery/discovery_provider.dart';
-import 'package:fl_clash/xboard/features/discovery/discovery_store.dart';
 import 'package:fl_clash/xboard/features/subscription/widgets/subscription_usage_card.dart';
 import 'package:fl_clash/xboard/features/subscription/widgets/xboard_connect_button.dart';
 import 'package:fl_clash/xboard/features/subscription/providers/xboard_subscription_provider.dart';
@@ -341,14 +336,6 @@ Future<void> _pumpScreen(
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: '/discover',
-                builder: (_, _) => const DiscoveryPage(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
               GoRoute(path: '/invite', builder: (_, _) => const InvitePage()),
             ],
           ),
@@ -439,30 +426,6 @@ Future<void> _pumpScreen(
         xboardSubscriptionProvider.overrideWith(() => _Plans(empty: empty)),
         xboardPaymentProvider.overrideWith(_Payment.new),
         inviteProvider.overrideWith(() => _Invite(fail: error)),
-        discoveryProvider.overrideWith(
-          (_) => DiscoveryStore(
-            fetch: () async => const DiscoveryCatalog(
-              sites: [
-                DiscoverySite(
-                  id: 1,
-                  name: 'GitHub',
-                  category: 'developer',
-                  url: 'https://github.com/',
-                  description: '代码托管与协作平台',
-                ),
-                DiscoverySite(
-                  id: 2,
-                  name: 'Google',
-                  category: 'search',
-                  url: 'https://www.google.com/',
-                  description: '搜索网页、图片和视频',
-                ),
-              ],
-            ),
-            readCache: () async => null,
-            writeCache: (_) async {},
-          ),
-        ),
         configProvider.overrideWith(
           (ref) async => const ConfigModel(appUrl: 'https://example.invalid'),
         ),
@@ -574,14 +537,14 @@ Future<void> _pumpScreen(
           debugShowCheckedModeBanner: false,
           routerConfig: router,
           theme:
-              SentinelTheme.build(
+              ServicePageTheme.data(
                 brightness: brightness,
                 fontFamily: _capture ? 'UiTestFont' : null,
               ).copyWith(
                 platform: size.width < 600
                     ? TargetPlatform.android
                     : TargetPlatform.windows,
-                textTheme: SentinelTheme.build(
+                textTheme: ServicePageTheme.data(
                   brightness: brightness,
                   fontFamily: _capture ? 'UiTestFont' : null,
                 ).textTheme.apply(fontFamily: _capture ? 'UiTestFont' : null),
@@ -627,9 +590,6 @@ Future<void> _pumpScreen(
           'assets/images/pixso/img-d1c3b023.png',
           'assets/images/pixso/img-219f13c4.png',
           'assets/images/pixso/img-3dec8a8a.png',
-          SentinelAssets.logo,
-          SentinelAssets.planet,
-          SentinelAssets.globe,
         ])
           precacheImage(AssetImage(asset), context),
       ]);
@@ -937,7 +897,6 @@ void main() {
         '/register',
         '/reset',
         '/plans',
-        '/discover',
         '/purchase',
         '/invite',
         '/support',
@@ -957,9 +916,6 @@ void main() {
             windowFrame: size.width == 834,
           );
           expect(tester.takeException(), isNull);
-          if (route == '/discover') {
-            expect(find.text('GitHub'), findsOneWidget);
-          }
           if (route == '/support') {
             expect(
               find.text(AppLocalizations.current.ticketRefundNoticeTitle),
@@ -974,7 +930,6 @@ void main() {
             '/gateway',
             '/theme',
             '/purchase',
-            '/discover',
             '/loading',
             '/consent',
             '/login',
@@ -997,6 +952,17 @@ void main() {
             expect(
               Theme.of(context).scaffoldBackgroundColor,
               context.palette.base,
+            );
+          }
+          if (route == '/update' || route == '/methods') {
+            final dialogContext = tester.element(find.byType(AlertDialog));
+            expect(
+              Theme.of(dialogContext).colorScheme.primary,
+              dialogContext.palette.accent,
+            );
+            expect(
+              Theme.of(dialogContext).dialogTheme.backgroundColor,
+              dialogContext.palette.card,
             );
           }
           if (route == '/') {
@@ -1249,6 +1215,15 @@ void main() {
       PaymentWaitingManager.updateStep(step);
       await tester.pump(const Duration(seconds: 1));
       expect(tester.takeException(), isNull);
+      final dialogContext = tester.element(find.byType(AlertDialog));
+      expect(
+        Theme.of(dialogContext).colorScheme.primary,
+        dialogContext.palette.accent,
+      );
+      expect(
+        Theme.of(dialogContext).dialogTheme.backgroundColor,
+        dialogContext.palette.card,
+      );
       await _captureScreen(tester, 'payment-${step.name}');
       if (step == PaymentStep.waitingPayment) {
         await tester.tap(find.text(AppLocalizations.current.xboardHandleLater));

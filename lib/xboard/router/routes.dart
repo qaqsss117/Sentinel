@@ -15,7 +15,6 @@ import '../features/connection/pages/details_page.dart';
 import '../features/connection/pages/privacy_page.dart';
 import '../features/connection/widgets/entry_page.dart';
 import '../features/connection/widgets/service_page_theme.dart';
-import '../features/discovery/discovery_page.dart';
 
 /// XBoard 路由定义
 /// 使用 go_router 实现类型安全的声明式路由
@@ -69,18 +68,6 @@ final List<RouteBase> routes = [
             name: 'plans',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: PlansView()),
-          ),
-        ],
-      ),
-
-      // 推荐站点分支
-      StatefulShellBranch(
-        routes: [
-          GoRoute(
-            path: '/discover',
-            name: 'discover',
-            pageBuilder: (context, state) =>
-                const NoTransitionPage(child: DiscoveryPage()),
           ),
         ],
       ),

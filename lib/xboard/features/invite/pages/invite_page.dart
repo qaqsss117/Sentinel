@@ -1,4 +1,4 @@
-import 'package:fl_clash/theme/sentinel_widgets.dart';
+import 'package:fl_clash/xboard/features/connection/widgets/style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_clash/l10n/l10n.dart';
