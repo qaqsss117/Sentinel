@@ -51,6 +51,7 @@ class SubscriptionStatusChecker {
       final statusResult = subscriptionStatusService.checkSubscriptionStatus(
         userState: updatedUserState,
         profileSubscriptionInfo: profileSubscriptionInfo,
+        accountExpiredAt: _accountExpiredAt(ref),
       );
       _logger.info('[订阅状态检查] 检查结果: ${statusResult.type}');
       _logger.info('[订阅状态检查] 是否需要弹窗: ${statusResult.shouldShowDialog}');
@@ -153,6 +154,14 @@ class SubscriptionStatusChecker {
   ) async {
     await checkSubscriptionStatusOnStartup(context, ref);
   }
+  DateTime? _accountExpiredAt(WidgetRef ref) {
+    final userState = ref.read(xboardUserProvider);
+    return subscriptionStatusService.earliestExpiredAt(
+      ref.read(subscriptionInfoProvider)?.expiredAt,
+      ref.read(userInfoProvider)?.expiredAt ?? userState.userInfo?.expiredAt,
+    );
+  }
+
   bool shouldShowSubscriptionReminder(WidgetRef ref) {
     try {
       final userState = ref.read(xboardUserProvider);
@@ -161,6 +170,7 @@ class SubscriptionStatusChecker {
       final statusResult = subscriptionStatusService.checkSubscriptionStatus(
         userState: userState,
         profileSubscriptionInfo: profileSubscriptionInfo,
+        accountExpiredAt: _accountExpiredAt(ref),
       );
       return subscriptionStatusService.shouldShowStartupDialog(statusResult);
     } catch (e) {
@@ -176,6 +186,7 @@ class SubscriptionStatusChecker {
       final statusResult = subscriptionStatusService.checkSubscriptionStatus(
         userState: userState,
         profileSubscriptionInfo: profileSubscriptionInfo,
+        accountExpiredAt: _accountExpiredAt(ref),
       );
       return statusResult.getMessage(context);
     } catch (e) {

@@ -48,6 +48,10 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton> {
       userState: userState,
       profileSubscriptionInfo: ref.read(currentProfileProvider)?.subscriptionInfo,
       isRefreshing: ref.read(profileImportProvider).isImporting,
+      accountExpiredAt: subscriptionStatusService.earliestExpiredAt(
+        ref.read(subscriptionInfoProvider)?.expiredAt,
+        ref.read(userInfoProvider)?.expiredAt ?? userState.userInfo?.expiredAt,
+      ),
     );
     return _requiresPurchase(status);
   }
@@ -103,6 +107,7 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton> {
     final importing = ref.watch(profileImportProvider).isImporting;
     final runTime = ref.watch(runTimeProvider);
     final userState = ref.watch(xboardUserProvider);
+    final userInfo = ref.watch(userInfoProvider);
     final running = runTime != null;
     final ready =
         capability.isInit &&
@@ -116,6 +121,10 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton> {
                 userState: userState,
                 profileSubscriptionInfo: profile?.subscriptionInfo,
                 isRefreshing: importing,
+                accountExpiredAt: subscriptionStatusService.earliestExpiredAt(
+                  subscription.expiredAt,
+                  userInfo?.expiredAt ?? userState.userInfo?.expiredAt,
+                ),
               )
             : null;
     final needsPurchase = _requiresPurchase(subscriptionStatus);

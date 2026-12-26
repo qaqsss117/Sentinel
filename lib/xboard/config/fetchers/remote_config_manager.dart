@@ -111,7 +111,7 @@ abstract class IHttpClient {
 class SimpleHttpClient implements IHttpClient {
   /// 必须显式声明 UA：Dart 原生 HttpClient 默认不发 User-Agent，
   /// giteeusercontent / Cloudflare 会直接拒绝无 UA 请求（curl 自带 UA 所以正常）。
-  static const String _userAgent = 'SentinelVPN/2.7.4';
+  static const String _userAgent = 'SentinelVPN/2.7.5';
 
   @override
   Future<String?> getString(String url, {Duration? timeout}) async {

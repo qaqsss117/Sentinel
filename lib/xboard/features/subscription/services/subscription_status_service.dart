@@ -33,10 +33,17 @@ class SubscriptionStatusService {
   static const SubscriptionStatusService _instance = SubscriptionStatusService._internal();
   factory SubscriptionStatusService() => _instance;
   const SubscriptionStatusService._internal();
+  DateTime? earliestExpiredAt(DateTime? a, DateTime? b) {
+    if (a == null) return b;
+    if (b == null) return a;
+    return a.isBefore(b) ? a : b;
+  }
+
   SubscriptionStatusResult checkSubscriptionStatus({
     required UserAuthState userState,
     fl_models.SubscriptionInfo? profileSubscriptionInfo,
     bool isRefreshing = false,
+    DateTime? accountExpiredAt,
   }) {
     // 🔧 DEBUG: 强制显示过期提醒对话框，方便调试
     const bool debugForceExpired = false;
@@ -57,6 +64,20 @@ class SubscriptionStatusService {
         messageBuilder: (context) => AppLocalizations.of(context).subscriptionNotLoggedIn,
         detailMessageBuilder: (context) => AppLocalizations.of(context).subscriptionNotLoggedInDetail,
         needsDialog: false,
+      );
+    }
+
+    // 服务端用户/订阅接口返回的到期时间优先于本地 profile 订阅头：
+    // 套餐过期后订阅配置下载会被拒绝，本地 profile 仍是旧数据，
+    // 仅看 profile 头会导致客户端完全感知不到过期。
+    if (accountExpiredAt != null && DateTime.now().isAfter(accountExpiredAt)) {
+      return SubscriptionStatusResult(
+        type: SubscriptionStatusType.expired,
+        messageBuilder: (context) => AppLocalizations.of(context).subscriptionExpired,
+        detailMessageBuilder: (context) =>
+            AppLocalizations.of(context).subscriptionExpiredDetail(_formatDate(accountExpiredAt)),
+        expiredAt: accountExpiredAt,
+        needsDialog: true,
       );
     }
     

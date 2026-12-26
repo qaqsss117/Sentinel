@@ -29,6 +29,10 @@ class SubscriptionUsageCard extends ConsumerWidget {
       subscriptionStatus = subscriptionStatusService.checkSubscriptionStatus(
         userState: userState,
         profileSubscriptionInfo: profileSubscriptionInfo,
+        accountExpiredAt: subscriptionStatusService.earliestExpiredAt(
+          subscriptionInfo?.expiredAt,
+          userInfo?.expiredAt ?? userState.userInfo?.expiredAt,
+        ),
       );
     }
     if (profileSubscriptionInfo == null &&
