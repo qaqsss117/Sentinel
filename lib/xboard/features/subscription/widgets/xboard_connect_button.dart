@@ -3,10 +3,12 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
 import 'package:fl_clash/xboard/features/profile/profile.dart';
+import 'package:go_router/go_router.dart';
 import '../../connection/widgets/style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_clash/l10n/l10n.dart';
+import '../services/subscription_status_service.dart';
 
 class XBoardConnectButton extends ConsumerStatefulWidget {
   const XBoardConnectButton({
@@ -36,10 +38,46 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton> {
       ref.read(currentProfileProvider)?.subscriptionInfo != null &&
       !ref.read(profileImportProvider).isImporting;
 
+  bool get _needsPurchase {
+    final userState = ref.read(xboardUserProvider);
+    if (!userState.isAuthenticated ||
+        ref.read(subscriptionInfoProvider) == null) {
+      return false;
+    }
+    final status = subscriptionStatusService.checkSubscriptionStatus(
+      userState: userState,
+      profileSubscriptionInfo: ref.read(currentProfileProvider)?.subscriptionInfo,
+      isRefreshing: ref.read(profileImportProvider).isImporting,
+    );
+    return _requiresPurchase(status);
+  }
+
+  static bool _requiresPurchase(SubscriptionStatusResult? status) {
+    return status?.type == SubscriptionStatusType.expired ||
+        status?.type == SubscriptionStatusType.exhausted ||
+        status?.type == SubscriptionStatusType.noSubscription;
+  }
+
+  void _goToPlans() {
+    final planId = ref.read(subscriptionInfoProvider)?.planId;
+    context.go(planId != null ? '/plans?planId=$planId' : '/plans');
+  }
+
+  void _handleTap() {
+    if (_pending) return;
+    final running = ref.read(runTimeProvider) != null;
+    // 已停用时点击连接入口直接前往套餐购买；运行中仍允许停止，避免锁死断开能力。
+    if (!running && _needsPurchase) {
+      _goToPlans();
+      return;
+    }
+    _toggle();
+  }
+
   Future<void> _toggle() async {
     if (_pending) return;
     final running = ref.read(runTimeProvider) != null;
-    if (!running && !_ready) return;
+    if (!running && (!_ready || _needsPurchase)) return;
     setState(() {
       _pending = true;
       _failed = false;
@@ -64,6 +102,7 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton> {
     final profile = ref.watch(currentProfileProvider);
     final importing = ref.watch(profileImportProvider).isImporting;
     final runTime = ref.watch(runTimeProvider);
+    final userState = ref.watch(xboardUserProvider);
     final running = runTime != null;
     final ready =
         capability.isInit &&
@@ -71,9 +110,26 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton> {
         subscription?.subscribeUrl.isNotEmpty == true &&
         profile?.subscriptionInfo != null &&
         !importing;
+    final subscriptionStatus =
+        userState.isAuthenticated && subscription != null
+            ? subscriptionStatusService.checkSubscriptionStatus(
+                userState: userState,
+                profileSubscriptionInfo: profile?.subscriptionInfo,
+                isRefreshing: importing,
+              )
+            : null;
+    final needsPurchase = _requiresPurchase(subscriptionStatus);
+    final expired =
+        subscriptionStatus?.type == SubscriptionStatusType.expired;
     final l10n = AppLocalizations.of(context);
     final label = _pending
         ? l10n.loading
+        : !running && needsPurchase
+        ? expired
+            ? l10n.xboardSubscriptionExpired
+            : subscriptionStatus?.type == SubscriptionStatusType.exhausted
+            ? l10n.xboardTrafficExhausted
+            : l10n.xboardPurchasePlan
         : running
         ? l10n.xboardStopProxy
         : l10n.xboardStartProxy;
@@ -81,17 +137,28 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton> {
         ? l10n.xboardOperationFailed
         : running
         ? l10n.xboardRunningTime(utils.getTimeText(runTime))
+        : needsPurchase
+        ? (subscriptionStatus?.getDetailMessage(context) ??
+            (expired
+                ? l10n.xboardRenewToContinue
+                : l10n.xboardPurchaseSubscriptionToUse))
         : importing || !capability.isInit
         ? l10n.xboardPreparingImport
         : !ready
         ? l10n.xboardNoAvailableSubscription
         : l10n.xboardConnectGlobalQualityNodes;
-    final onTap = !_pending && (running || ready) ? _toggle : null;
+    final onTap = !_pending && (running || needsPurchase || ready)
+        ? _handleTap
+        : null;
     if (widget.isFloating) {
       return FloatingActionButton.extended(
         onPressed: onTap,
         icon: Icon(
-          running ? Icons.stop_rounded : Icons.power_settings_new_rounded,
+          running
+              ? Icons.stop_rounded
+              : needsPurchase
+              ? Icons.workspace_premium_outlined
+              : Icons.power_settings_new_rounded,
         ),
         label: Text(label),
       );
@@ -99,13 +166,15 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton> {
     final desktop = context.wide;
     final compact = desktop && context.compactDesktop;
     const p = VpnPalette(true, false);
-    final color = running
+    final color = needsPurchase && !running
+        ? VpnPalette.red
+        : running
         ? p.accent
         : onTap != null
         ? p.text
         : p.muted;
     final title = running ? l10n.vpnOn : label;
-    final sub = _failed || (!running && !ready)
+    final sub = _failed || (!running && (needsPurchase || !ready))
         ? status
         : [
             if (widget.nodeName != null) widget.nodeName!,
@@ -228,7 +297,7 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: p.soft,
-                          gradient: desktop && onTap != null
+                          gradient: desktop && onTap != null && !needsPurchase
                               ? const LinearGradient(
                                   begin: Alignment.topRight,
                                   end: Alignment.bottomLeft,
@@ -247,7 +316,7 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton> {
                             : desktop
                             ? Glyph.largePower.icon(
                                 compact ? 36 : 44,
-                                onTap == null ? color : null,
+                                (onTap == null || needsPurchase) ? color : null,
                               )
                             : Glyph.mobilePower.icon(28, color),
                       ),
@@ -268,7 +337,12 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton> {
             liveRegion: true,
             child: Text(
               sub.isEmpty ? status : sub,
-              style: p.type(12, color: _failed ? VpnPalette.red : p.secondary),
+              style: p.type(
+                12,
+                color: _failed || (needsPurchase && !running)
+                    ? VpnPalette.red
+                    : p.secondary,
+              ),
               maxLines: 2,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
